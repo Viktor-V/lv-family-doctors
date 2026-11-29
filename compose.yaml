@@ -1,0 +1,23 @@
+name: lv-family-doctors
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    working_dir: /app
+    volumes:
+      - .:/app
+      - composer-cache:/home/app/.cache/composer
+    environment:
+      COMPOSER_CACHE_DIR: /home/app/.cache/composer
+    init: true
+    ports:
+      - "${PORT:-8000}:8000"
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public", "dev/router.php"]
+
+volumes:
+  composer-cache:

@@ -23,3 +23,7 @@
 ###> vincentlanglet/twig-cs-fixer ###
 /.twig-cs-fixer.cache
 ###< vincentlanglet/twig-cs-fixer ###
+
+###> coverage ###
+/coverage.xml
+###< coverage ###

@@ -85,8 +85,31 @@ jobs:
       - name: Check duplication
         run: vendor/bin/phpcpd --min-lines=10 --min-tokens=70 --max-percentage=0 src tests
 
-      - name: Run tests
-        run: vendor/bin/phpunit
+      - name: Build Xdebug for coverage
+        run: |
+          curl -fsSL "https://github.com/xdebug/xdebug/archive/refs/tags/3.6.0alpha1.tar.gz" -o /tmp/xdebug.tar.gz
+          mkdir -p /tmp/xdebug
+          tar -xzf /tmp/xdebug.tar.gz -C /tmp/xdebug --strip-components=1
+          cd /tmp/xdebug
+          phpize
+          ./configure --enable-xdebug
+          make -j"$(nproc)"
+          sudo make install
+          INI_DIR="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
+          echo "zend_extension=xdebug" | sudo tee "$INI_DIR/99-xdebug.ini"
+
+      - name: Run tests with coverage
+        env:
+          XDEBUG_MODE: coverage
+        run: vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: warn
 
       - name: Lint GitHub Actions workflows
         uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12

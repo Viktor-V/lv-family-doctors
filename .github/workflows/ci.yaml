@@ -65,5 +65,8 @@ jobs:
       - name: Check Rector rules
         run: vendor/bin/rector process --dry-run --no-progress-bar
 
+      - name: Check duplication
+        run: vendor/bin/phpcpd --min-lines=10 --min-tokens=70 --max-percentage=0 src tests
+
       - name: Run tests
         run: vendor/bin/phpunit

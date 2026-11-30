@@ -13,5 +13,8 @@ parameters:
         analyse:
             - tests/bootstrap.php
     treatPhpDocTypesAsCertain: false
+    cognitive_complexity:
+        class: 40
+        function: 9
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml

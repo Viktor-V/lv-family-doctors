@@ -16,6 +16,7 @@ RUN apt-get update \
         libzip-dev \
         libonig-dev \
     && docker-php-ext-install -j"$(nproc)" \
+        bcmath \
         intl \
         mbstring \
         zip \

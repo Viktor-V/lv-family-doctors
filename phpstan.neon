@@ -1,6 +1,11 @@
+includes:
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
+
 services:
     -
-        class: App\Tests\Architecture\LayerDependenciesTest
+        class: App\Tests\Architecture\LayerDependencies
         tags:
             - phpat.test
 
@@ -13,6 +18,13 @@ parameters:
         analyse:
             - tests/bootstrap.php
     treatPhpDocTypesAsCertain: false
+    checkExplicitMixed: true
+    checkExplicitMixedMissingReturn: true
+    checkBenevolentUnionTypes: true
+    checkUninitializedProperties: true
+    checkFunctionNameCase: true
+    reportIgnoresWithoutComments: true
+    reportUnmatchedIgnoredErrors: true
     cognitive_complexity:
         class: 40
         function: 9

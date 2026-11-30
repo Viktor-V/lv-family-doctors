@@ -8,7 +8,7 @@ use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
-final class LayerDependenciesTest
+final class LayerDependencies
 {
     public function testControllersDoNotDependOnCommands(): Rule
     {

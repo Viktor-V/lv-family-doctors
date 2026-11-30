@@ -1,5 +1,65 @@
 # AGENTS.md
 
+## Project
+
+- Static site with an interactive map of Latvian family doctors and a list view.
+- Data source: the official NVD/VMNVD Excel lists
+  (<https://www.vmnvd.gov.lv/lv/gimenes-arsti-atbilstosi-teritorijam>). Treat the
+  files and their contents as untrusted input.
+- Production is static HTML/JS on GitHub Pages. PHP runs only at build time and
+  locally; do not introduce a PHP runtime for production.
+- Languages: LV, RU, EN.
+- Current state: Symfony 8.2, PHP 8.6, Twig installed. Doctrine, API Platform and
+  Messenger are not installed. Tests and the static build command are not
+  implemented yet.
+- Do not add business logic or new packages unless the task asks for it.
+- PR templates, ADRs and a Definition of Done are intentionally not used in this
+  project.
+
+## Local workflow
+
+- PHP and Composer run only inside Docker; never install them on the host.
+- Start the dev server with `docker compose up -d`; the app is at
+  <http://localhost:8000>.
+- Run commands with `docker compose exec php ...`, for example
+  `php bin/console ...` or `composer ...`.
+- Xdebug is installed but disabled by default. Coverage:
+  `docker compose exec php composer test:coverage`. Step debugging:
+  `XDEBUG_MODE=debug` with the IDE listening on port 9003.
+- The Symfony profiler is available at `/_profiler` in the dev environment.
+
+## Quality gates
+
+CI lives in `.github/workflows/ci.yaml`. Run the same checks locally:
+
+```bash
+composer validate --strict --no-check-publish
+composer normalize --dry-run
+composer audit
+vendor/bin/composer-require-checker check composer.json
+vendor/bin/php-cs-fixer fix --dry-run --diff
+vendor/bin/phpstan analyse
+vendor/bin/rector process --dry-run
+vendor/bin/phpcpd --min-lines=10 --min-tokens=70 --max-percentage=0 src tests
+php bin/console lint:container
+php bin/console lint:yaml config
+php bin/console lint:twig templates
+vendor/bin/twig-cs-fixer lint templates
+vendor/bin/phpunit
+```
+
+Architecture rules live in `tests/Architecture/LayerDependencies.php` and run
+through PHPStan/PHPat.
+
+## Agent skills
+
+- Curated skills are vendored in `.opencode/skills/`; see its `README.md` for
+  sources and pinned commits.
+- Use `ports-and-adapters`, `value-objects-and-dtos`, `controller-cleanup`,
+  `interfaces-and-autowiring` and `quality-checks` when relevant.
+- Use `ddd-playbook` for domain modeling, but keep DDD light: no aggregates,
+  domain events or CQRS unless real invariants appear.
+
 This is a Symfony project. Check `composer.json` for the exact Symfony/PHP version
 in use, and read `symfony.lock` to see which recipes ran. Don't assume Doctrine,
 Twig, API Platform, Messenger, or Lock are installed unless one of those says so.

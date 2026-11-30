@@ -1,3 +1,9 @@
+services:
+    -
+        class: App\Tests\Architecture\LayerDependenciesTest
+        tags:
+            - phpat.test
+
 parameters:
     level: max
     paths:

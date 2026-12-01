@@ -110,7 +110,10 @@ jobs:
         run: php bin/console asset-map:compile
 
       - name: Build static site
-        run: php bin/console app:build dist
+        env:
+          PAGES_HOST: ${{ github.repository_owner }}.github.io
+          PAGES_BASE_URL: /${{ github.event.repository.name }}
+        run: php bin/console app:build dist --host="$PAGES_HOST" --base-url="$PAGES_BASE_URL"
 
       - name: Upload coverage report
         if: always()

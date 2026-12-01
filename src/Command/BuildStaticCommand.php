@@ -60,6 +60,7 @@ final class BuildStaticCommand extends Command
         }
 
         $this->buildNotFound($config, $dist, $io);
+        $this->buildSitemap($config, $dist, $io);
         $this->copyAssets($dist);
 
         $io->success(\sprintf('Static site built in %s', $dist));
@@ -205,6 +206,105 @@ final class BuildStaticCommand extends Command
         }
 
         return '/'.trim($path, '/');
+    }
+
+    /**
+     * @param array{output: string, baseUrl: string, host: string, scheme: string} $config
+     */
+    private function buildSitemap(array $config, string $dist, SymfonyStyle $io): void
+    {
+        $root = rtrim($config['scheme'].'://'.$config['host'], '/');
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom->formatOutput = true;
+
+        $urlset = $this->createElementNS($dom, 'http://www.sitemaps.org/schemas/sitemap/0.9', 'urlset');
+        $urlset->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:xhtml', 'http://www.w3.org/1999/xhtml');
+        $dom->appendChild($urlset);
+
+        foreach (self::PAGES as $route) {
+            $this->appendSitemapRoute($dom, $urlset, $root, $route);
+        }
+
+        if (false === $dom->save($dist.'/sitemap.xml')) {
+            throw new \RuntimeException('Unable to write sitemap.xml.');
+        }
+
+        $sitemapUrl = $root.$config['baseUrl'].'/sitemap.xml';
+        $this->filesystem->dumpFile(
+            $dist.'/robots.txt',
+            "User-agent: *\nAllow: /\n\nSitemap: ".$sitemapUrl."\n",
+        );
+
+        $io->text('Built /sitemap.xml and /robots.txt');
+    }
+
+    private function appendSitemapRoute(\DOMDocument $dom, \DOMElement $urlset, string $root, string $route): void
+    {
+        $urls = $this->sitemapUrls($root, $route);
+        $defaultUrl = $urls['lv'] ?? null;
+
+        if (!\is_string($defaultUrl)) {
+            throw new \RuntimeException('The default locale URL is missing from the sitemap.');
+        }
+
+        foreach ($urls as $localeUrl) {
+            $url = $this->createElement($dom, 'url');
+            $loc = $this->createElement($dom, 'loc');
+            $loc->appendChild($dom->createTextNode($localeUrl));
+            $url->appendChild($loc);
+
+            foreach ($urls as $code => $alternateUrl) {
+                $this->appendAlternateLink($dom, $url, $code, $alternateUrl);
+            }
+
+            $this->appendAlternateLink($dom, $url, 'x-default', $defaultUrl);
+            $urlset->appendChild($url);
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function sitemapUrls(string $root, string $route): array
+    {
+        $urls = [];
+
+        foreach (self::LOCALES as $locale) {
+            $urls[$locale] = $root.$this->router->generate($route, ['_locale' => $locale]);
+        }
+
+        return $urls;
+    }
+
+    private function appendAlternateLink(\DOMDocument $dom, \DOMElement $url, string $hreflang, string $href): void
+    {
+        $link = $this->createElementNS($dom, 'http://www.w3.org/1999/xhtml', 'xhtml:link');
+        $link->setAttribute('rel', 'alternate');
+        $link->setAttribute('hreflang', $hreflang);
+        $link->setAttribute('href', $href);
+        $url->appendChild($link);
+    }
+
+    private function createElement(\DOMDocument $dom, string $name): \DOMElement
+    {
+        $element = $dom->createElement($name);
+
+        if (!$element instanceof \DOMElement) {
+            throw new \RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
+        }
+
+        return $element;
+    }
+
+    private function createElementNS(\DOMDocument $dom, string $namespace, string $name): \DOMElement
+    {
+        $element = $dom->createElementNS($namespace, $name);
+
+        if (!$element instanceof \DOMElement) {
+            throw new \RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
+        }
+
+        return $element;
     }
 
     private function copyAssets(string $dist): void

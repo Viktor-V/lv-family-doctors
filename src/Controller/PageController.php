@@ -59,6 +59,12 @@ final class PageController extends AbstractController
         ]);
     }
 
+    #[Route('/404.html', name: 'not_found', methods: ['GET'])]
+    public function notFound(): Response
+    {
+        return $this->render('pages/404.html.twig');
+    }
+
     #[Route('/map', name: 'map_legacy', methods: ['GET'])]
     public function mapLegacy(): RedirectResponse
     {

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'meta.not_found'|trans }} | LV Family Doctors{% endblock %}
+
+{% block body %}
+    <main class="mx-auto w-full max-w-2xl px-4 py-12">
+        <p class="text-sm font-medium text-muted-foreground">404</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight">{{ 'not_found.title'|trans }}</h1>
+        <p class="mt-4 text-muted-foreground">{{ 'not_found.text'|trans }}</p>
+        <div class="mt-6">
+            <twig:Button as="a" href="{{ path('map') }}">{{ 'about.open_map'|trans }}</twig:Button>
+        </div>
+    </main>
+{% endblock %}

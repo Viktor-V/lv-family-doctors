@@ -51,6 +51,17 @@ vendor/bin/phpunit
 Architecture rules live in `tests/Architecture/LayerDependencies.php` and run
 through PHPStan/PHPat.
 
+## Static build
+
+```bash
+php bin/console tailwind:build
+php bin/console asset-map:compile
+php bin/console app:build dist
+```
+
+`dist/` is git-ignored. For a GitHub Pages project site, pass the repository
+path as the base URL, e.g. `app:build dist --base-url=/lv-family-doctors`.
+
 ## Agent skills
 
 - Curated skills are vendored in `.opencode/skills/`; see its `README.md` for

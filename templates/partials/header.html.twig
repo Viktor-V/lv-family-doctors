@@ -1,5 +1,5 @@
 {% set route = app.request.attributes.get('_route') %}
-{% set baseRoute = route starts with 'map' ? 'map' : (route starts with 'about' ? 'about' : 'list') %}
+{% set baseRoute = route starts with 'map' ? 'map' : (route starts with 'about' ? 'about' : (route starts with 'list' ? 'list' : 'map')) %}
 {% set currentLocale = app.request.locale %}
 
 <header class="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">

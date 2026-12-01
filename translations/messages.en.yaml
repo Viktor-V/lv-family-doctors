@@ -9,6 +9,7 @@ meta:
     about: About
     map: Map
     list: Doctors
+    not_found: Page not found
 
 about:
     eyebrow: Unofficial visualization
@@ -66,3 +67,6 @@ day:
     fri: Fri
     sat: Sat
     sun: Sun
+not_found:
+    title: Page not found
+    text: "The requested page does not exist. Return to the map or choose another section."

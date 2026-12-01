@@ -5,6 +5,7 @@ when@dev:
 
     framework:
         profiler:
+            collect_parameter: '_profiler'
             excluded_paths:
                 - '^/\.well-known/'
                 - '^/favicon\.ico$'

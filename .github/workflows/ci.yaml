@@ -103,6 +103,15 @@ jobs:
           XDEBUG_MODE: coverage
         run: vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text
 
+      - name: Build Tailwind CSS
+        run: php bin/console tailwind:build
+
+      - name: Compile assets
+        run: php bin/console asset-map:compile
+
+      - name: Build static site
+        run: php bin/console app:build dist
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

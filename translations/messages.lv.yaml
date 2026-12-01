@@ -9,6 +9,7 @@ meta:
     about: Par projektu
     map: Karte
     list: Ģimenes ārsti
+    not_found: Lapa nav atrasta
 
 about:
     eyebrow: Neoficiāla vizualizācija
@@ -66,3 +67,6 @@ day:
     fri: Pk
     sat: S
     sun: Sv
+not_found:
+    title: Lapa nav atrasta
+    text: "Pieprasītā lapa neeksistē. Atgriezieties kartē vai izvēlieties citu sadaļu."

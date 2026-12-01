@@ -10,21 +10,27 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PageController extends AbstractController
 {
-    #[Route('/', name: 'about', methods: ['GET'])]
-    public function about(): Response
-    {
-        return $this->render('pages/about.html.twig');
-    }
-
-    #[Route('/map', name: 'map', methods: ['GET'])]
+    #[Route('/', name: 'map', methods: ['GET'])]
     public function map(): Response
     {
         return $this->render('pages/map.html.twig');
+    }
+
+    #[Route('/about', name: 'about', methods: ['GET'])]
+    public function about(): Response
+    {
+        return $this->render('pages/about.html.twig');
     }
 
     #[Route('/list', name: 'list', methods: ['GET'])]
     public function list(): Response
     {
         return $this->render('pages/list.html.twig');
+    }
+
+    #[Route('/map', name: 'map_legacy', methods: ['GET'])]
+    public function mapLegacy(): Response
+    {
+        return $this->redirectToRoute('map', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 }

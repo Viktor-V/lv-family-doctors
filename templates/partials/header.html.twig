@@ -55,6 +55,8 @@
                         href="{{ path(baseRoute, {_locale: locale}) }}"
                         hreflang="{{ locale }}"
                         lang="{{ locale }}"
+                        data-action="click->locale#remember"
+                        data-locale="{{ locale }}"
                         aria-label="{{ locale == 'lv' ? 'Latviešu' : (locale == 'ru' ? 'Русский' : 'English') }}"
                         class="rounded-md px-1.5 py-1 text-xs font-medium transition-colors {{ currentLocale == locale ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                         {% if currentLocale == locale %}aria-current="true"{% endif %}

@@ -20,7 +20,15 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body class="min-h-dvh bg-background text-foreground antialiased">
+    {% set currentRoute = app.request.attributes.get('_route') %}
+    <body
+        class="min-h-dvh bg-background text-foreground antialiased"
+        data-controller="locale"
+        data-locale-redirect-value="{{ currentRoute starts with 'map' ? 'true' : 'false' }}"
+        data-locale-lv-value="{{ path('map', {_locale: 'lv'}) }}"
+        data-locale-ru-value="{{ path('map', {_locale: 'ru'}) }}"
+        data-locale-en-value="{{ path('map', {_locale: 'en'}) }}"
+    >
         {{ include('partials/header.html.twig') }}
         {% block body %}{% endblock %}
     </body>

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class PageController extends AbstractController
+{
+    #[Route('/', name: 'about', methods: ['GET'])]
+    public function about(): Response
+    {
+        return $this->render('pages/about.html.twig');
+    }
+
+    #[Route('/map', name: 'map', methods: ['GET'])]
+    public function map(): Response
+    {
+        return $this->render('pages/map.html.twig');
+    }
+
+    #[Route('/list', name: 'list', methods: ['GET'])]
+    public function list(): Response
+    {
+        return $this->render('pages/list.html.twig');
+    }
+}

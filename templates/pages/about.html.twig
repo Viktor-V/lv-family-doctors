@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}About | LV Family Doctors{% endblock %}
+
+{% block body %}
+    <main class="mx-auto w-full max-w-2xl px-4 py-8">
+        <p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Unofficial visualization</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight">LV Family Doctors</h1>
+        <p class="mt-4 text-muted-foreground">
+            A static, map-first directory of family doctors in Latvia. The data comes from the
+            official NVD/VMNVD Excel lists and is presented as a single map and searchable list.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+            <twig:Button as="a" href="{{ path('map') }}">Open map</twig:Button>
+            <twig:Button as="a" href="{{ path('list') }}" variant="outline">Browse list</twig:Button>
+        </div>
+
+        <section class="mt-10 rounded-xl border border-border bg-card p-5 text-card-foreground">
+            <h2 class="text-base font-semibold">Data source</h2>
+            <p class="mt-2 text-sm text-muted-foreground">
+                Official list of family doctors by territory:
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.vmnvd.gov.lv/lv/gimenes-arsti-atbilstosi-teritorijam" rel="noreferrer" target="_blank">
+                    vmnvd.gov.lv
+                </a>.
+            </p>
+        </section>
+
+        <section class="mt-4 rounded-xl border border-border bg-card p-5 text-card-foreground">
+            <h2 class="text-base font-semibold">Disclaimer</h2>
+            <p class="mt-2 text-sm text-muted-foreground">
+                This project is not affiliated with NVD/VMNVD. The data belongs to the original
+                source. Always verify medical information with the practice or the official service.
+            </p>
+        </section>
+    </main>
+{% endblock %}

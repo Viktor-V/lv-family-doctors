@@ -45,20 +45,29 @@
 
         <nav class="-mx-4 mt-4 overflow-x-auto px-4 pb-1" aria-label="{{ 'list.regions'|trans }}">
             <div class="flex w-max gap-2">
-                <a href="#top" class="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{{ 'list.all'|trans }}</a>
                 {% for region in regions %}
-                    <a
-                        href="#region-{{ region.key }}"
-                        class="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    <button
+                        type="button"
+                        data-list-target="chip"
+                        data-action="list#selectRegion"
+                        data-region="{{ region.key }}"
+                        aria-pressed="{{ loop.first ? 'true' : 'false' }}"
+                        class="rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors {{ loop.first ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                     >
-                        {{ ('region.' ~ region.key)|trans }} <span class="text-muted-foreground/70">{{ region.count }}</span>
-                    </a>
+                        {{ ('region.' ~ region.key)|trans }} <span class="opacity-70">{{ region.count }}</span>
+                    </button>
                 {% endfor %}
             </div>
         </nav>
 
         {% for region in regions %}
-            <section id="region-{{ region.key }}" class="mt-8 scroll-mt-24">
+            <section
+                id="region-{{ region.key }}"
+                data-list-target="region"
+                data-region="{{ region.key }}"
+                class="mt-8 scroll-mt-24"
+                {% if not loop.first %}hidden{% endif %}
+            >
                 <div class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
                     <h2 class="text-xl font-semibold tracking-tight">{{ ('region.' ~ region.key)|trans }}</h2>
                     <span class="text-xs text-muted-foreground">{{ region.count }} {{ 'list.practices'|trans }}</span>

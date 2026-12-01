@@ -1,0 +1,32 @@
+nav:
+    map: Karte
+    list: Saraksts
+    about: Par projektu
+    primary: Galvenā navigācija
+    languages: Valodas
+
+meta:
+    about: Par projektu
+    map: Karte
+    list: Ģimenes ārsti
+
+about:
+    eyebrow: Neoficiāla vizualizācija
+    title: Ģimenes ārsti Latvijā
+    intro: "Statiska, kartē balstīta ģimenes ārstu direktorija Latvijā. Dati nāk no oficiālajiem NVD/VMNVD Excel sarakstiem un tiek parādīti vienā kartē un meklējamā sarakstā."
+    open_map: Atvērt karti
+    browse_list: Skatīt sarakstu
+    data_source_title: Datu avots
+    data_source_text: "Oficiālais ģimenes ārstu saraksts pa teritorijām:"
+    data_source_link: vmnvd.gov.lv
+    disclaimer_title: Atruna
+    disclaimer_text: "Šis projekts nav saistīts ar NVD/VMNVD. Dati pieder sākotnējam avotam. Medicīnisko informāciju vienmēr pārbaudiet pie prakses vai oficiālajā pakalpojumā."
+
+map:
+    title: Karte
+    placeholder: Šeit tiks parādīta Latvijas karte ar ārstu atzīmēm.
+
+list:
+    title: Ģimenes ārsti
+    search_label: Meklēt ārstus
+    search_placeholder: Meklēt pēc ārsta, adreses vai reģiona

@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Doctors | LV Family Doctors{% endblock %}
+{% block title %}{{ 'meta.list'|trans }} | LV Family Doctors{% endblock %}
 
 {% block body %}
     <main class="mx-auto w-full max-w-2xl px-4 py-4">
-        <h1 class="text-lg font-semibold">Doctors</h1>
+        <h1 class="text-lg font-semibold">{{ 'list.title'|trans }}</h1>
 
         <label class="mt-4 block">
-            <span class="sr-only">Search doctors</span>
+            <span class="sr-only">{{ 'list.search_label'|trans }}</span>
             <input
                 class="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 type="search"
-                placeholder="Search by doctor, address or region"
+                placeholder="{{ 'list.search_placeholder'|trans }}"
             >
         </label>
 

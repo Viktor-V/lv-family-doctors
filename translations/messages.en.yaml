@@ -1,0 +1,32 @@
+nav:
+    map: Map
+    list: List
+    about: About
+    primary: Primary
+    languages: Languages
+
+meta:
+    about: About
+    map: Map
+    list: Doctors
+
+about:
+    eyebrow: Unofficial visualization
+    title: LV Family Doctors
+    intro: "A static, map-first directory of family doctors in Latvia. The data comes from the official NVD/VMNVD Excel lists and is presented as a single map and searchable list."
+    open_map: Open map
+    browse_list: Browse list
+    data_source_title: Data source
+    data_source_text: "Official list of family doctors by territory:"
+    data_source_link: vmnvd.gov.lv
+    disclaimer_title: Disclaimer
+    disclaimer_text: "This project is not affiliated with NVD/VMNVD. The data belongs to the original source. Always verify medical information with the practice or the official service."
+
+map:
+    title: Map
+    placeholder: The Latvia map and doctor markers will be rendered here.
+
+list:
+    title: Doctors
+    search_label: Search doctors
+    search_placeholder: Search by doctor, address or region

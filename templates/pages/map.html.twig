@@ -1,15 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Map | LV Family Doctors{% endblock %}
+{% block title %}{{ 'meta.map'|trans }} | LV Family Doctors{% endblock %}
 
 {% block body %}
     <main class="h-[calc(100dvh-3.5rem)] p-3">
         <div class="flex h-full items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
             <div class="max-w-sm px-6 text-center">
-                <h1 class="text-lg font-semibold">Map</h1>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    The Latvia map and doctor markers will be rendered here.
-                </p>
+                <h1 class="text-lg font-semibold">{{ 'map.title'|trans }}</h1>
+                <p class="mt-2 text-sm text-muted-foreground">{{ 'map.placeholder'|trans }}</p>
             </div>
         </div>
     </main>

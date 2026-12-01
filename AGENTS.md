@@ -42,7 +42,7 @@ vendor/bin/phpstan analyse
 vendor/bin/rector process --dry-run
 vendor/bin/phpcpd --min-lines=10 --min-tokens=70 --max-percentage=0 src tests
 php bin/console lint:container
-php bin/console lint:yaml config
+php bin/console lint:yaml config translations
 php bin/console lint:twig templates
 vendor/bin/twig-cs-fixer lint templates
 vendor/bin/phpunit

@@ -65,7 +65,7 @@ jobs:
         run: php bin/console lint:container
 
       - name: Lint YAML
-        run: php bin/console lint:yaml config
+        run: php bin/console lint:yaml config translations
 
       - name: Lint Twig
         run: php bin/console lint:twig templates

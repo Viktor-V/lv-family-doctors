@@ -11,19 +11,31 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PageController extends AbstractController
 {
-    #[Route('/', name: 'map', methods: ['GET'])]
+    #[Route(
+        path: ['lv' => '/', 'ru' => '/ru', 'en' => '/en'],
+        name: 'map',
+        methods: ['GET'],
+    )]
     public function map(): Response
     {
         return $this->render('pages/map.html.twig');
     }
 
-    #[Route('/about', name: 'about', methods: ['GET'])]
+    #[Route(
+        path: ['lv' => '/about', 'ru' => '/ru/about', 'en' => '/en/about'],
+        name: 'about',
+        methods: ['GET'],
+    )]
     public function about(): Response
     {
         return $this->render('pages/about.html.twig');
     }
 
-    #[Route('/list', name: 'list', methods: ['GET'])]
+    #[Route(
+        path: ['lv' => '/list', 'ru' => '/ru/list', 'en' => '/en/list'],
+        name: 'list',
+        methods: ['GET'],
+    )]
     public function list(): Response
     {
         return $this->render('pages/list.html.twig');

@@ -1,25 +1,27 @@
 {% set route = app.request.attributes.get('_route') %}
+{% set baseRoute = route starts with 'map' ? 'map' : (route starts with 'about' ? 'about' : 'list') %}
+{% set currentLocale = app.request.locale %}
 
 <header class="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
     <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3">
-        <nav class="flex items-center gap-1" aria-label="Primary">
+        <nav class="flex items-center gap-1" aria-label="{{ 'nav.primary'|trans }}">
             <a
                 href="{{ path('map') }}"
-                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route == 'map' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
-                {% if route == 'map' %}aria-current="page"{% endif %}
+                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'map' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
+                {% if route starts with 'map' %}aria-current="page"{% endif %}
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z" />
                     <path d="M9 3v15" />
                     <path d="M15 6v15" />
                 </svg>
-                <span class="hidden sm:inline">Map</span>
+                <span class="hidden sm:inline">{{ 'nav.map'|trans }}</span>
             </a>
 
             <a
                 href="{{ path('list') }}"
-                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route == 'list' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
-                {% if route == 'list' %}aria-current="page"{% endif %}
+                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'list' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
+                {% if route starts with 'list' %}aria-current="page"{% endif %}
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M8 6h13" />
@@ -29,28 +31,37 @@
                     <path d="M3 12h.01" />
                     <path d="M3 18h.01" />
                 </svg>
-                <span class="hidden sm:inline">List</span>
+                <span class="hidden sm:inline">{{ 'nav.list'|trans }}</span>
             </a>
         </nav>
 
         <div class="flex items-center gap-1">
             <a
                 href="{{ path('about') }}"
-                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route == 'about' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
-                {% if route == 'about' %}aria-current="page"{% endif %}
+                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'about' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
+                {% if route starts with 'about' %}aria-current="page"{% endif %}
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 16v-4" />
                     <path d="M12 8h.01" />
                 </svg>
-                <span class="hidden sm:inline">About</span>
+                <span class="hidden sm:inline">{{ 'nav.about'|trans }}</span>
             </a>
 
-            <nav class="flex items-center gap-1 border-l border-border pl-2" aria-label="Languages">
-                <a href="?lang=lv" hreflang="lv" lang="lv" aria-label="Latviešu" class="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">LV</a>
-                <a href="?lang=ru" hreflang="ru" lang="ru" aria-label="Русский" class="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">RU</a>
-                <a href="?lang=en" hreflang="en" lang="en" aria-label="English" class="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">EN</a>
+            <nav class="flex items-center gap-1 border-l border-border pl-2" aria-label="{{ 'nav.languages'|trans }}">
+                {% for locale in ['lv', 'ru', 'en'] %}
+                    <a
+                        href="{{ path(baseRoute, {_locale: locale}) }}"
+                        hreflang="{{ locale }}"
+                        lang="{{ locale }}"
+                        aria-label="{{ locale == 'lv' ? 'Latviešu' : (locale == 'ru' ? 'Русский' : 'English') }}"
+                        class="rounded-md px-1.5 py-1 text-xs font-medium transition-colors {{ currentLocale == locale ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
+                        {% if currentLocale == locale %}aria-current="true"{% endif %}
+                    >
+                        {{ locale|upper }}
+                    </a>
+                {% endfor %}
             </nav>
         </div>
     </div>

@@ -3,8 +3,36 @@
 {% block title %}{{ 'meta.list'|trans }} | LV Family Doctors{% endblock %}
 
 {% block body %}
-    <main class="mx-auto w-full max-w-2xl px-4 py-4">
-        <h1 class="text-lg font-semibold">{{ 'list.title'|trans }}</h1>
+    <main id="top" class="mx-auto w-full max-w-3xl px-4 py-4" data-controller="list">
+        <svg class="hidden" aria-hidden="true">
+            <symbol id="icon-pin" viewBox="0 0 24 24">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+            </symbol>
+            <symbol id="icon-phone" viewBox="0 0 24 24">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.33 1.6.62 2.35a2 2 0 0 1-.45 2.11L8 9.5a16 16 0 0 0 6 6l1.32-1.32a2 2 0 0 1 2.11-.45c.75.29 1.54.5 2.35.62A2 2 0 0 1 22 16.92Z" />
+            </symbol>
+            <symbol id="icon-mail" viewBox="0 0 24 24">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-10 6L2 7" />
+            </symbol>
+            <symbol id="icon-users" viewBox="0 0 24 24">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </symbol>
+            <symbol id="icon-map" viewBox="0 0 24 24">
+                <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z" />
+                <path d="M9 3v15" />
+                <path d="M15 6v15" />
+            </symbol>
+        </svg>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="text-lg font-semibold">{{ 'list.title'|trans }}</h1>
+            <span class="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{{ 'list.demo_data'|trans }}</span>
+        </div>
 
         <label class="mt-4 block">
             <span class="sr-only">{{ 'list.search_label'|trans }}</span>
@@ -15,14 +43,110 @@
             >
         </label>
 
-        <div class="mt-4 space-y-3">
-            {% for i in 1..3 %}
-                <article class="rounded-xl border border-border bg-card p-4">
-                    <div class="h-4 w-40 rounded bg-muted"></div>
-                    <div class="mt-3 h-3 w-56 rounded bg-muted"></div>
-                    <div class="mt-2 h-3 w-48 rounded bg-muted"></div>
-                </article>
-            {% endfor %}
-        </div>
+        <nav class="-mx-4 mt-4 overflow-x-auto px-4 pb-1" aria-label="{{ 'list.regions'|trans }}">
+            <div class="flex w-max gap-2">
+                <a href="#top" class="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{{ 'list.all'|trans }}</a>
+                {% for region in regions %}
+                    <a
+                        href="#region-{{ region.key }}"
+                        class="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                        {{ ('region.' ~ region.key)|trans }} <span class="text-muted-foreground/70">{{ region.count }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </nav>
+
+        {% for region in regions %}
+            <section id="region-{{ region.key }}" class="mt-8 scroll-mt-24">
+                <div class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+                    <h2 class="text-xl font-semibold tracking-tight">{{ ('region.' ~ region.key)|trans }}</h2>
+                    <span class="text-xs text-muted-foreground">{{ region.count }} {{ 'list.practices'|trans }}</span>
+                </div>
+
+                {% for city in region.cities %}
+                    <section class="mt-4" data-list-city>
+                        <h3 class="text-sm font-semibold text-muted-foreground">{{ ('city.' ~ city.key)|trans }}</h3>
+
+                        <div class="mt-2 space-y-3">
+                            {% for practice in city.practices %}
+                                <article class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card {% if loop.index > 2 %}hidden{% endif %}>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <h4 class="text-base font-semibold">{{ practice.name }}</h4>
+                                            <p class="mt-1 text-sm text-muted-foreground">{{ practice.institution }}</p>
+                                        </div>
+                                        <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{{ practice.specialty }}</span>
+                                    </div>
+
+                                    <div class="mt-3 space-y-1.5 text-sm">
+                                        <p class="flex gap-2">
+                                            <svg class="mt-0.5 size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-pin" /></svg>
+                                            <span>{{ practice.address }}</span>
+                                        </p>
+                                        <p class="flex gap-2 text-muted-foreground">
+                                            <svg class="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-map" /></svg>
+                                            <span>{{ practice.territory }}</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+                                        {% for phone in practice.phones %}
+                                            <a class="inline-flex items-center gap-1.5 hover:underline" href="tel:{{ phone|replace({' ': '', '-': ''}) }}">
+                                                <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-phone" /></svg>
+                                                {{ phone }}
+                                            </a>
+                                        {% endfor %}
+                                        {% if practice.email %}
+                                            <a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline" href="mailto:{{ practice.email }}">
+                                                <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-mail" /></svg>
+                                                {{ practice.email }}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+
+                                    <p class="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                                        <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-users" /></svg>
+                                        {{ 'list.patients'|trans }}: <span class="font-medium text-foreground">{{ practice.patients }}</span>
+                                        {% if practice.children > 0 %}
+                                            <span aria-hidden="true">·</span>
+                                            {{ 'list.children'|trans }}: <span class="font-medium text-foreground">{{ practice.children }}</span>
+                                        {% endif %}
+                                    </p>
+
+                                    <div class="mt-3 border-t border-border pt-3">
+                                        <p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ 'list.reception'|trans }}</p>
+                                        <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-7">
+                                            {% for day, time in practice.hours %}
+                                                <div class="flex items-baseline justify-between gap-2 sm:block">
+                                                    <span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span>
+                                                    <span class="font-medium">{{ time ?? '—' }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <twig:Button as="a" href="{{ path('map', {_locale: app.request.locale, doctor: practice.id}) }}" variant="outline" size="sm">
+                                            {{ 'list.show_on_map'|trans }}
+                                        </twig:Button>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+
+                        {% if city.practices|length > 2 %}
+                            <button
+                                type="button"
+                                data-action="list#showMore"
+                                class="mt-3 inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            >
+                                {{ 'list.show_more'|trans }}
+                            </button>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </section>
+        {% endfor %}
     </main>
 {% endblock %}

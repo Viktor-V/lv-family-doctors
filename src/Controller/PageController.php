@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Data\ListPreviewFixtures;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,7 +39,9 @@ final class PageController extends AbstractController
     )]
     public function list(): Response
     {
-        return $this->render('pages/list.html.twig');
+        return $this->render('pages/list.html.twig', [
+            'regions' => ListPreviewFixtures::regions(),
+        ]);
     }
 
     #[Route('/map', name: 'map_legacy', methods: ['GET'])]

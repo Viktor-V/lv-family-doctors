@@ -30,3 +30,39 @@ list:
     title: Ģimenes ārsti
     search_label: Meklēt ārstus
     search_placeholder: Meklēt pēc ārsta, adreses vai reģiona
+    regions: Reģioni
+    all: Visi
+    practices: prakses
+    patients: Pacienti
+    children: Bērni
+    reception: Pieņemšana
+    show_more: Rādīt vairāk
+    show_on_map: Parādīt kartē
+    demo_data: Demonstrācijas dati
+
+region:
+    riga: Rīga
+    kurzeme: Kurzeme
+    zemgale: Zemgale
+    vidzeme: Vidzeme
+    latgale: Latgale
+
+city:
+    riga: Rīga
+    liepaja: Liepāja
+    kuldiga: Kuldīga
+    jelgava: Jelgava
+    bauska: Bauska
+    valmiera: Valmiera
+    cesis: Cēsis
+    daugavpils: Daugavpils
+    rezekne: Rēzekne
+
+day:
+    mon: Pr
+    tue: O
+    wed: T
+    thu: C
+    fri: Pk
+    sat: S
+    sun: Sv

@@ -30,3 +30,39 @@ list:
     title: Doctors
     search_label: Search doctors
     search_placeholder: Search by doctor, address or region
+    regions: Regions
+    all: All
+    practices: practices
+    patients: Patients
+    children: Children
+    reception: Reception
+    show_more: Show more
+    show_on_map: Show on map
+    demo_data: Demo data
+
+region:
+    riga: Rīga
+    kurzeme: Kurzeme
+    zemgale: Zemgale
+    vidzeme: Vidzeme
+    latgale: Latgale
+
+city:
+    riga: Rīga
+    liepaja: Liepāja
+    kuldiga: Kuldīga
+    jelgava: Jelgava
+    bauska: Bauska
+    valmiera: Valmiera
+    cesis: Cēsis
+    daugavpils: Daugavpils
+    rezekne: Rēzekne
+
+day:
+    mon: Mon
+    tue: Tue
+    wed: Wed
+    thu: Thu
+    fri: Fri
+    sat: Sat
+    sun: Sun

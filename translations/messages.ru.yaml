@@ -30,3 +30,39 @@ list:
     title: Семейные врачи
     search_label: Поиск врачей
     search_placeholder: Поиск по врачу, адресу или региону
+    regions: Регионы
+    all: Все
+    practices: практики
+    patients: Пациенты
+    children: Дети
+    reception: Приём
+    show_more: Показать ещё
+    show_on_map: Показать на карте
+    demo_data: Демо-данные
+
+region:
+    riga: Рига
+    kurzeme: Курземе
+    zemgale: Земгале
+    vidzeme: Видземе
+    latgale: Латгале
+
+city:
+    riga: Рига
+    liepaja: Лиепая
+    kuldiga: Кулдига
+    jelgava: Елгава
+    bauska: Бауска
+    valmiera: Валмиера
+    cesis: Цесис
+    daugavpils: Даугавпилс
+    rezekne: Резекне
+
+day:
+    mon: Пн
+    tue: Вт
+    wed: Ср
+    thu: Чт
+    fri: Пт
+    sat: Сб
+    sun: Вс

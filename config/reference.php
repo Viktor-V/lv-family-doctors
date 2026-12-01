@@ -815,6 +815,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
  *     },
  * }
+ * @psalm-type UxMapConfig = array{
+ *     renderer?: scalar|Param|null, // Default: null
+ *     google_maps?: array{
+ *         default_map_id?: scalar|Param|null, // Default: null
+ *     },
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -837,6 +843,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     tales_from_a_dev_twig_extra_tailwind?: TalesFromADevTwigExtraTailwindConfig,
  *     stimulus?: StimulusConfig,
  *     turbo?: TurboConfig,
+ *     ux_map?: UxMapConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -862,6 +869,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         tales_from_a_dev_twig_extra_tailwind?: TalesFromADevTwigExtraTailwindConfig,
  *         stimulus?: StimulusConfig,
  *         turbo?: TurboConfig,
+ *         ux_map?: UxMapConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -885,6 +893,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         tales_from_a_dev_twig_extra_tailwind?: TalesFromADevTwigExtraTailwindConfig,
  *         stimulus?: StimulusConfig,
  *         turbo?: TurboConfig,
+ *         ux_map?: UxMapConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -910,6 +919,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         tales_from_a_dev_twig_extra_tailwind?: TalesFromADevTwigExtraTailwindConfig,
  *         stimulus?: StimulusConfig,
  *         turbo?: TurboConfig,
+ *         ux_map?: UxMapConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

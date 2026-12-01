@@ -9,6 +9,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\UX\Map\Bridge\Leaflet\LeafletOptions;
+use Symfony\UX\Map\Bridge\Leaflet\Option\TileLayer;
+use Symfony\UX\Map\Map;
+use Symfony\UX\Map\Point;
 
 final class PageController extends AbstractController
 {
@@ -19,7 +23,18 @@ final class PageController extends AbstractController
     )]
     public function map(): Response
     {
-        return $this->render('pages/map.html.twig');
+        $map = new Map()
+            ->center(new Point(56.8796, 24.6032))
+            ->zoom(7)
+            ->minZoom(6)
+            ->maxZoom(14)
+            ->options(new LeafletOptions()->tileLayer(new TileLayer(
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                options: ['maxZoom' => 19],
+            )));
+
+        return $this->render('pages/map.html.twig', ['map' => $map]);
     }
 
     #[Route(

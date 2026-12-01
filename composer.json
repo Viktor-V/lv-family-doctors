@@ -17,6 +17,8 @@
         "symfony/runtime": "~8.2.0",
         "symfony/translation": "~8.2.0",
         "symfony/twig-bundle": "~8.2.0",
+        "symfony/ux-leaflet-map": "^3.8",
+        "symfony/ux-map": "^3.8",
         "symfony/ux-turbo": "^3.8",
         "symfony/ux-twig-component": "^3.5",
         "symfony/yaml": "~8.2.0",

@@ -4739,6 +4739,29 @@
                     "aliases": []
                 }
             },
+            "ux_map": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "renderer": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null
+                    },
+                    "google_maps": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "default_map_id": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "default_map_id": null
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
             "ux_toolkit": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -4931,6 +4954,9 @@
         "type_info": {
             "$ref": "#/$defs/nodes/type_info"
         },
+        "ux_map": {
+            "$ref": "#/$defs/nodes/ux_map"
+        },
         "when@dev": {
             "$ref": "#/$defs/types/object_null",
             "properties": {
@@ -4993,6 +5019,9 @@
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
+                },
+                "ux_map": {
+                    "$ref": "#/$defs/nodes/ux_map"
                 },
                 "ux_toolkit": {
                     "$ref": "#/$defs/nodes/ux_toolkit"
@@ -5063,6 +5092,9 @@
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
+                "ux_map": {
+                    "$ref": "#/$defs/nodes/ux_map"
+                },
                 "ux_toolkit": {
                     "$ref": "#/$defs/nodes/ux_toolkit"
                 },
@@ -5130,6 +5162,9 @@
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
+                },
+                "ux_map": {
+                    "$ref": "#/$defs/nodes/ux_map"
                 }
             }
         }

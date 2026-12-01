@@ -26,6 +26,9 @@ declare(strict_types=1);
  * }>
  */
 return [
+    '@hotwired/stimulus' => ['version' => '3.2.2'],
+    '@hotwired/turbo' => ['version' => '8.0.23'],
+    '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'shadcn/dist/tailwind.css' => ['version' => '4.23.1', 'type' => 'css'],
     'tw-animate-css/dist/tw-animate.css' => ['version' => '1.4.0', 'type' => 'css'],

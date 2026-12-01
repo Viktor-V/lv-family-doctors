@@ -3718,6 +3718,25 @@
                     "utf8": true
                 }
             },
+            "stimulus": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "controller_paths": {
+                        "$ref": "#/$defs/types/array_null",
+                        "items": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "default": [
+                            "%kernel.project_dir%/assets/controllers"
+                        ]
+                    },
+                    "controllers_json": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "%kernel.project_dir%/assets/controllers.json"
+                    }
+                },
+                "additionalProperties": false
+            },
             "symfonycasts_tailwind": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -3796,6 +3815,90 @@
                         "additionalProperties": false,
                         "default": {
                             "additional_configuration": []
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "turbo": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "broadcast": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true
+                                    },
+                                    "entity_template_prefixes": {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "default": {
+                                            "App\\Entity\\": "broadcast/"
+                                        }
+                                    },
+                                    "doctrine_orm": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/object_null",
+                                                "properties": {
+                                                    "enabled": {
+                                                        "$ref": "#/$defs/types/boolean",
+                                                        "default": false
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            },
+                                            {
+                                                "type": [
+                                                    "boolean"
+                                                ]
+                                            }
+                                        ],
+                                        "default": {
+                                            "enabled": false
+                                        },
+                                        "description": "Enable the Doctrine ORM integration"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": true,
+                            "entity_template_prefixes": {
+                                "App\\Entity\\": "broadcast/"
+                            },
+                            "doctrine_orm": {
+                                "enabled": false
+                            }
+                        }
+                    },
+                    "default_transport": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "default"
+                    },
+                    "mercure": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "ignore_cookie_domain_errors": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "ignore_cookie_domain_errors": false
                         }
                     }
                 },
@@ -4526,11 +4629,17 @@
         "router": {
             "$ref": "#/$defs/nodes/router"
         },
+        "stimulus": {
+            "$ref": "#/$defs/nodes/stimulus"
+        },
         "symfonycasts_tailwind": {
             "$ref": "#/$defs/nodes/symfonycasts_tailwind"
         },
         "tales_from_a_dev_twig_extra_tailwind": {
             "$ref": "#/$defs/nodes/tales_from_a_dev_twig_extra_tailwind"
+        },
+        "turbo": {
+            "$ref": "#/$defs/nodes/turbo"
         },
         "twig": {
             "$ref": "#/$defs/nodes/twig"
@@ -4580,11 +4689,17 @@
                     "$ref": "#/$defs/nodes/router"
                 },
                 "services": true,
+                "stimulus": {
+                    "$ref": "#/$defs/nodes/stimulus"
+                },
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
                 "tales_from_a_dev_twig_extra_tailwind": {
                     "$ref": "#/$defs/nodes/tales_from_a_dev_twig_extra_tailwind"
+                },
+                "turbo": {
+                    "$ref": "#/$defs/nodes/turbo"
                 },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"
@@ -4640,11 +4755,17 @@
                     "$ref": "#/$defs/nodes/router"
                 },
                 "services": true,
+                "stimulus": {
+                    "$ref": "#/$defs/nodes/stimulus"
+                },
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
                 "tales_from_a_dev_twig_extra_tailwind": {
                     "$ref": "#/$defs/nodes/tales_from_a_dev_twig_extra_tailwind"
+                },
+                "turbo": {
+                    "$ref": "#/$defs/nodes/turbo"
                 },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"
@@ -4699,11 +4820,17 @@
                 "router": {
                     "$ref": "#/$defs/nodes/router"
                 },
+                "stimulus": {
+                    "$ref": "#/$defs/nodes/stimulus"
+                },
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
                 "tales_from_a_dev_twig_extra_tailwind": {
                     "$ref": "#/$defs/nodes/tales_from_a_dev_twig_extra_tailwind"
+                },
+                "turbo": {
+                    "$ref": "#/$defs/nodes/turbo"
                 },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"

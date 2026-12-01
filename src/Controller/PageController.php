@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -29,7 +30,7 @@ final class PageController extends AbstractController
     }
 
     #[Route('/map', name: 'map_legacy', methods: ['GET'])]
-    public function mapLegacy(): Response
+    public function mapLegacy(): RedirectResponse
     {
         return $this->redirectToRoute('map', [], Response::HTTP_MOVED_PERMANENTLY);
     }

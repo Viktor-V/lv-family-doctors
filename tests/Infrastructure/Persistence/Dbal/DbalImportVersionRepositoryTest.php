@@ -8,13 +8,10 @@ use App\Domain\Import\ImportVersion;
 use App\Domain\Import\ImportVersionStatus;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository;
-use App\Migrations\Version20261202000000;
+use App\Tests\Support\SqliteDatabase;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\DriverManager;
-use Doctrine\DBAL\Schema\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 
 final class DbalImportVersionRepositoryTest extends TestCase
 {
@@ -23,27 +20,7 @@ final class DbalImportVersionRepositoryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->connection = DriverManager::getConnection([
-            'driver' => 'pdo_sqlite',
-            'memory' => true,
-        ]);
-
-        $migration = new Version20261202000000($this->connection, new NullLogger());
-        $migration->up(new Schema());
-
-        foreach ($migration->getSql() as $query) {
-            /** @var array<int<0, max>|string, mixed> $parameters */
-            $parameters = $query->getParameters();
-            /** @var array<int<0, max>|string, \Doctrine\DBAL\ArrayParameterType|\Doctrine\DBAL\ParameterType|\Doctrine\DBAL\Types\Type|string> $types */
-            $types = $query->getTypes();
-
-            $this->connection->executeStatement(
-                $query->getStatement(),
-                $parameters,
-                $types,
-            );
-        }
-
+        $this->connection = SqliteDatabase::create();
         $this->repository = new DbalImportVersionRepository($this->connection);
     }
 

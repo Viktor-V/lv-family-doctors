@@ -14,6 +14,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 #[AsAlias(ImportVersionRepository::class)]
 final readonly class DbalImportVersionRepository implements ImportVersionRepository
 {
+    use DbalRowMapping;
+
     public function __construct(private Connection $connection)
     {
     }
@@ -149,58 +151,10 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
             fileName: $this->string($row['file_name']),
             fileHash: $this->string($row['file_hash']),
             importedAt: new \DateTimeImmutable($this->string($row['imported_at'])),
-            sourceModifiedAt: null === $sourceModifiedAt ? null : new \DateTimeImmutable($sourceModifiedAt),
+            sourceModifiedAt: $sourceModifiedAt === null ? null : new \DateTimeImmutable($sourceModifiedAt),
             status: ImportVersionStatus::from($this->string($row['status'])),
             rowCount: $this->int($row['row_count']),
             validation: $this->json($row['validation'] ?? null),
         );
-    }
-
-    private function formatDate(\DateTimeImmutable $date): string
-    {
-        return $date->format('Y-m-d H:i:s');
-    }
-
-    private function string(mixed $value): string
-    {
-        return \is_string($value) ? $value : throw new \UnexpectedValueException('Expected a database string value.');
-    }
-
-    private function nullableString(mixed $value): ?string
-    {
-        return $value === null ? null : $this->string($value);
-    }
-
-    private function int(mixed $value): int
-    {
-        return is_numeric($value) ? (int) $value : throw new \UnexpectedValueException('Expected a database integer value.');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function json(mixed $value): array
-    {
-        if ($value === null || $value === '') {
-            return [];
-        }
-
-        $decoded = json_decode($this->string($value), true, 512, \JSON_THROW_ON_ERROR);
-
-        if (!\is_array($decoded)) {
-            return [];
-        }
-
-        $result = [];
-
-        foreach ($decoded as $key => $item) {
-            if (!\is_string($key)) {
-                return [];
-            }
-
-            $result[$key] = $item;
-        }
-
-        return $result;
     }
 }

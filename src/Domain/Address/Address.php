@@ -59,6 +59,46 @@ final readonly class Address
         }
     }
 
+    public function withId(int $id): self
+    {
+        return new self(
+            id: $id,
+            normalizedAddress: $this->normalizedAddress,
+            rawAddress: $this->rawAddress,
+            city: $this->city,
+            region: $this->region,
+            lat: $this->lat,
+            lon: $this->lon,
+            geocodeStatus: $this->geocodeStatus,
+            geocodePrecision: $this->geocodePrecision,
+            geocodeProvider: $this->geocodeProvider,
+            geocodedAt: $this->geocodedAt,
+        );
+    }
+
+    public function withGeocode(
+        ?float $lat,
+        ?float $lon,
+        GeocodeStatus $geocodeStatus,
+        ?GeocodePrecision $geocodePrecision,
+        ?string $geocodeProvider,
+        ?\DateTimeImmutable $geocodedAt,
+    ): self {
+        return new self(
+            id: $this->id,
+            normalizedAddress: $this->normalizedAddress,
+            rawAddress: $this->rawAddress,
+            city: $this->city,
+            region: $this->region,
+            lat: $lat,
+            lon: $lon,
+            geocodeStatus: $geocodeStatus,
+            geocodePrecision: $geocodePrecision,
+            geocodeProvider: $geocodeProvider,
+            geocodedAt: $geocodedAt,
+        );
+    }
+
     public function hasCoordinates(): bool
     {
         return $this->lat !== null && $this->lon !== null;

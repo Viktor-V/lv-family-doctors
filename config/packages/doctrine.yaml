@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../schema.json
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        profiling_collect_backtrace: '%kernel.debug%'

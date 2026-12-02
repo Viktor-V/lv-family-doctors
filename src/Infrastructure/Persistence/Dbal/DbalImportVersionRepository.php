@@ -13,8 +13,6 @@ use Doctrine\DBAL\Connection;
 
 final readonly class DbalImportVersionRepository implements ImportVersionRepository
 {
-    use DbalValueEncoding;
-
     /**
      * @param RowMapper<ImportVersion> $mapper
      */
@@ -56,46 +54,15 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
 
     public function save(ImportVersion $version): ImportVersion
     {
-        $parameters = [
-            'source_key' => $version->region->value,
-            'file_name' => $version->fileName,
-            'file_hash' => $version->fileHash,
-            'imported_at' => $this->formatDate($version->importedAt),
-            'source_modified_at' => $version->sourceModifiedAt instanceof \DateTimeImmutable ? $this->formatDate($version->sourceModifiedAt) : null,
-            'status' => $version->status->value,
-            'row_count' => $version->rowCount,
-            'validation' => $this->encodeJson($version->validation),
-        ];
+        $row = $this->mapper->toRow($version);
 
         if ($version->id === null) {
-            $this->connection->executeStatement(
-                <<<'SQL'
-                    INSERT INTO import_version
-                        (source_key, file_name, file_hash, imported_at, source_modified_at, status, row_count, validation)
-                    VALUES
-                        (:source_key, :file_name, :file_hash, :imported_at, :source_modified_at, :status, :row_count, :validation)
-                    SQL,
-                $parameters,
-            );
+            $this->connection->insert('import_version', $row);
 
             return $version->withId((int) $this->connection->lastInsertId());
         }
 
-        $this->connection->executeStatement(
-            <<<'SQL'
-                UPDATE import_version SET
-                    source_key = :source_key,
-                    file_name = :file_name,
-                    file_hash = :file_hash,
-                    imported_at = :imported_at,
-                    source_modified_at = :source_modified_at,
-                    status = :status,
-                    row_count = :row_count,
-                    validation = :validation
-                WHERE id = :id
-                SQL,
-            $parameters + ['id' => $version->id],
-        );
+        $this->connection->update('import_version', $row, ['id' => $version->id]);
 
         return $version;
     }

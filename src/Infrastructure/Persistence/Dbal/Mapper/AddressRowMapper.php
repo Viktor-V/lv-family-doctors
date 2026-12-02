@@ -39,4 +39,29 @@ final readonly class AddressRowMapper implements RowMapper
             $this->nullableDateTime($row['geocoded_at'] ?? null),
         );
     }
+
+    /**
+     * @param Address $object
+     *
+     * @return array<string, mixed>
+     */
+    public function toRow(object $object): array
+    {
+        if (!$object instanceof Address) {
+            throw new \InvalidArgumentException('Expected an Address instance.');
+        }
+
+        return [
+            'normalized_address' => $object->normalizedAddress,
+            'raw_address' => $object->rawAddress,
+            'city' => $object->city,
+            'region' => $object->region?->value,
+            'lat' => $object->lat,
+            'lon' => $object->lon,
+            'geocode_status' => $object->geocodeStatus->value,
+            'geocode_precision' => $object->geocodePrecision?->value,
+            'geocode_provider' => $object->geocodeProvider,
+            'geocoded_at' => $object->geocodedAt instanceof \DateTimeImmutable ? $this->formatDate($object->geocodedAt) : null,
+        ];
+    }
 }

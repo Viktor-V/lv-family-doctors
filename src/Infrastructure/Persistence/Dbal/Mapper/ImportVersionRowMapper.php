@@ -35,4 +35,27 @@ final readonly class ImportVersionRowMapper implements RowMapper
             $this->json($row['validation'] ?? null),
         );
     }
+
+    /**
+     * @param ImportVersion $object
+     *
+     * @return array<string, mixed>
+     */
+    public function toRow(object $object): array
+    {
+        if (!$object instanceof ImportVersion) {
+            throw new \InvalidArgumentException('Expected an ImportVersion instance.');
+        }
+
+        return [
+            'source_key' => $object->region->value,
+            'file_name' => $object->fileName,
+            'file_hash' => $object->fileHash,
+            'imported_at' => $this->formatDate($object->importedAt),
+            'source_modified_at' => $object->sourceModifiedAt instanceof \DateTimeImmutable ? $this->formatDate($object->sourceModifiedAt) : null,
+            'status' => $object->status->value,
+            'row_count' => $object->rowCount,
+            'validation' => $this->encodeJson($object->validation),
+        ];
+    }
 }

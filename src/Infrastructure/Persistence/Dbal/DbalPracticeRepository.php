@@ -11,8 +11,6 @@ use Doctrine\DBAL\Connection;
 
 final readonly class DbalPracticeRepository implements PracticeRepository
 {
-    use DbalValueEncoding;
-
     /**
      * @param RowMapper<Practice> $mapper
      */
@@ -53,58 +51,15 @@ final readonly class DbalPracticeRepository implements PracticeRepository
 
     public function save(Practice $practice): Practice
     {
-        $parameters = [
-            'version_id' => $practice->versionId,
-            'address_id' => $practice->addressId,
-            'doctor_name' => $practice->doctorName,
-            'specialty' => $practice->specialty,
-            'institution_code' => $practice->institutionCode,
-            'institution_name' => $practice->institutionName,
-            'phones' => $this->encodeJson($practice->phones),
-            'email' => $practice->email,
-            'territory' => $practice->territory,
-            'patients_total' => $practice->patientsTotal,
-            'patients_children' => $practice->patientsChildren,
-            'practice_hours' => $this->encodeJson($practice->practiceHours),
-            'reception_hours' => $this->encodeJson($practice->receptionHours),
-            'raw_data' => $this->encodeJson($practice->rawData),
-        ];
+        $row = $this->mapper->toRow($practice);
 
         if ($practice->id === null) {
-            $this->connection->executeStatement(
-                <<<'SQL'
-                    INSERT INTO practices
-                        (version_id, address_id, doctor_name, specialty, institution_code, institution_name, phones, email, territory, patients_total, patients_children, practice_hours, reception_hours, raw_data)
-                    VALUES
-                        (:version_id, :address_id, :doctor_name, :specialty, :institution_code, :institution_name, :phones, :email, :territory, :patients_total, :patients_children, :practice_hours, :reception_hours, :raw_data)
-                    SQL,
-                $parameters,
-            );
+            $this->connection->insert('practices', $row);
 
             return $practice->withId((int) $this->connection->lastInsertId());
         }
 
-        $this->connection->executeStatement(
-            <<<'SQL'
-                UPDATE practices SET
-                    version_id = :version_id,
-                    address_id = :address_id,
-                    doctor_name = :doctor_name,
-                    specialty = :specialty,
-                    institution_code = :institution_code,
-                    institution_name = :institution_name,
-                    phones = :phones,
-                    email = :email,
-                    territory = :territory,
-                    patients_total = :patients_total,
-                    patients_children = :patients_children,
-                    practice_hours = :practice_hours,
-                    reception_hours = :reception_hours,
-                    raw_data = :raw_data
-                WHERE id = :id
-                SQL,
-            $parameters + ['id' => $practice->id],
-        );
+        $this->connection->update('practices', $row, ['id' => $practice->id]);
 
         return $practice;
     }

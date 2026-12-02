@@ -62,6 +62,34 @@ final class DbalImportVersionRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function itUpdatesAnExistingVersion(): void
+    {
+        $saved = $this->repository->save($this->createVersion(str_repeat('a', 64)));
+        self::assertNotNull($saved->id);
+
+        $this->repository->save(new ImportVersion(
+            $saved->id,
+            Region::Riga,
+            'riga-updated.xlsx',
+            str_repeat('a', 64),
+            new \DateTimeImmutable('2026-12-03 10:00:00'),
+            new \DateTimeImmutable('2026-12-01 09:00:00'),
+            ImportVersionStatus::Candidate,
+            42,
+            ['warnings' => 2],
+        ));
+
+        $found = $this->repository->findByRegionAndHash(Region::Riga, str_repeat('a', 64));
+
+        self::assertNotNull($found);
+        self::assertSame('riga-updated.xlsx', $found->fileName);
+        self::assertSame('2026-12-03 10:00:00', $found->importedAt->format('Y-m-d H:i:s'));
+        self::assertSame('2026-12-01 09:00:00', $found->sourceModifiedAt?->format('Y-m-d H:i:s'));
+        self::assertSame(42, $found->rowCount);
+        self::assertSame(['warnings' => 2], $found->validation);
+    }
+
+    #[Test]
     public function itReturnsNullForAnUnknownRegion(): void
     {
         $this->repository->save($this->createVersion(str_repeat('a', 64)));

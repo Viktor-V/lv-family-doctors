@@ -37,4 +37,33 @@ final readonly class PracticeRowMapper implements RowMapper
             $this->json($row['raw_data'] ?? null),
         );
     }
+
+    /**
+     * @param Practice $object
+     *
+     * @return array<string, mixed>
+     */
+    public function toRow(object $object): array
+    {
+        if (!$object instanceof Practice) {
+            throw new \InvalidArgumentException('Expected a Practice instance.');
+        }
+
+        return [
+            'version_id' => $object->versionId,
+            'address_id' => $object->addressId,
+            'doctor_name' => $object->doctorName,
+            'specialty' => $object->specialty,
+            'institution_code' => $object->institutionCode,
+            'institution_name' => $object->institutionName,
+            'phones' => $this->encodeJson($object->phones),
+            'email' => $object->email,
+            'territory' => $object->territory,
+            'patients_total' => $object->patientsTotal,
+            'patients_children' => $object->patientsChildren,
+            'practice_hours' => $this->encodeJson($object->practiceHours),
+            'reception_hours' => $this->encodeJson($object->receptionHours),
+            'raw_data' => $this->encodeJson($object->rawData),
+        ];
+    }
 }

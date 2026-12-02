@@ -18,6 +18,8 @@
         "symfony/filesystem": "~8.2.0",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "~8.2.0",
+        "symfony/http-client": "^8.2",
+        "symfony/http-client-contracts": "^3.7",
         "symfony/http-foundation": "~8.2.0",
         "symfony/http-kernel": "~8.2.0",
         "symfony/routing": "~8.2.0",

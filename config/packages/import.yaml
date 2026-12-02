@@ -1,0 +1,8 @@
+parameters:
+    import_page_url: 'https://www.vmnvd.gov.lv/lv/gimenes-arsti-atbilstosi-teritorijam'
+    import_region_prefixes:
+        riga: 'rn_'
+        kurzeme: 'kn_'
+        latgale: 'ln_'
+        zemgale: 'zn_'
+        vidzeme: 'vn_'

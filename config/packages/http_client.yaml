@@ -1,0 +1,4 @@
+http_client:
+    default_options:
+        timeout: 60
+        max_duration: 300

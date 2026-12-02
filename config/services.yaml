@@ -41,5 +41,27 @@ services:
     App\Domain\Practice\PracticeRepository:
         alias: App\Infrastructure\Persistence\Dbal\DbalPracticeRepository
 
+    App\Application\Import\ImportFileSource:
+        alias: App\Infrastructure\Import\HttpImportFileSource
+
+    App\Application\Import\ImportFileStorage:
+        alias: App\Infrastructure\Import\FilesystemImportFileStorage
+
+    App\Application\Import\ImportSourceProvider:
+        alias: App\Infrastructure\Import\VmnvdImportSourceProvider
+
+    App\Infrastructure\Import\HttpImportFileSource:
+        arguments:
+            $temporaryDir: '%kernel.project_dir%/var/import/tmp'
+
+    App\Infrastructure\Import\FilesystemImportFileStorage:
+        arguments:
+            $stagingDir: '%kernel.project_dir%/var/import'
+
+    App\Infrastructure\Import\VmnvdImportSourceProvider:
+        arguments:
+            $pageUrl: '%import_page_url%'
+            $prefixes: '%import_region_prefixes%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

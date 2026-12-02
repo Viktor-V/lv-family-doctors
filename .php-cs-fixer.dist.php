@@ -18,6 +18,8 @@ return (new PhpCsFixer\Config())
         '@Symfony:risky' => true,
         '@PHP85Migration' => true,
         'declare_strict_types' => true,
+        'phpdoc_align' => ['align' => 'left'],
+        'yoda_style' => false,
     ])
     ->setFinder($finder)
 ;

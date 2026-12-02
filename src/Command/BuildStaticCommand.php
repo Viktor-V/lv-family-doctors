@@ -74,12 +74,12 @@ final class BuildStaticCommand extends Command
     private function readConfig(InputInterface $input): array
     {
         $output = $input->getArgument('output');
-        if (!\is_string($output) || '' === $output) {
+        if (!\is_string($output) || $output === '') {
             throw new \InvalidArgumentException('The output directory must be a non-empty string.');
         }
 
         $baseUrl = $this->optionString($input, 'base-url', '');
-        if ('' !== $baseUrl && !str_starts_with($baseUrl, '/')) {
+        if ($baseUrl !== '' && !str_starts_with($baseUrl, '/')) {
             $baseUrl = '/'.$baseUrl;
         }
 
@@ -140,7 +140,7 @@ final class BuildStaticCommand extends Command
         $response = $this->renderPage($url, $config);
         $content = $this->responseContent($response, $route, $locale);
         $relativePath = $this->relativePath($url, $config['baseUrl']);
-        $target = $dist.('/' === $relativePath ? '/index.html' : $relativePath.'/index.html');
+        $target = $dist.($relativePath === '/' ? '/index.html' : $relativePath.'/index.html');
 
         $this->filesystem->dumpFile($target, $content);
         $io->text(\sprintf('Built %s -> %s', $url, $relativePath));
@@ -182,7 +182,7 @@ final class BuildStaticCommand extends Command
     {
         $content = $response->getContent();
 
-        if (false === $content || Response::HTTP_OK !== $response->getStatusCode()) {
+        if ($content === false || $response->getStatusCode() !== Response::HTTP_OK) {
             throw new \RuntimeException(\sprintf('Unable to build "%s" (%s).', $route, $locale));
         }
 
@@ -201,7 +201,7 @@ final class BuildStaticCommand extends Command
             $path = '/';
         }
 
-        if ('' !== $baseUrl && str_starts_with($path, $baseUrl)) {
+        if ($baseUrl !== '' && str_starts_with($path, $baseUrl)) {
             $path = substr($path, \strlen($baseUrl));
         }
 
@@ -225,7 +225,7 @@ final class BuildStaticCommand extends Command
             $this->appendSitemapRoute($dom, $urlset, $root, $route);
         }
 
-        if (false === $dom->save($dist.'/sitemap.xml')) {
+        if ($dom->save($dist.'/sitemap.xml') === false) {
             throw new \RuntimeException('Unable to write sitemap.xml.');
         }
 

@@ -302,7 +302,7 @@ final class ListPreviewFixtures
     }
 
     /**
-     * @param list<string>               $phones
+     * @param list<string> $phones
      * @param array<string, string|null> $hours
      *
      * @return array<string, mixed>

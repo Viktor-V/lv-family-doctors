@@ -7,8 +7,8 @@ $file = realpath(__DIR__.'/../public'.$path);
 $publicDir = realpath(__DIR__.'/../public');
 
 if (
-    false !== $file
-    && false !== $publicDir
+    $file !== false
+    && $publicDir !== false
     && str_starts_with($file, $publicDir.\DIRECTORY_SEPARATOR)
     && is_file($file)
 ) {

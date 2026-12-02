@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Infrastructure\Delivery\Http;
 
 use App\Data\ListPreviewFixtures;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

@@ -16,7 +16,10 @@ interface ImportVersionRepository
 
     public function save(ImportVersion $version): ImportVersion;
 
-    public function activate(ImportVersion $version): void;
-
-    public function markSuperseded(ImportVersion $version): void;
+    /**
+     * Saves all versions in one transaction, preserving the given order.
+     *
+     * @param list<ImportVersion> $versions
+     */
+    public function saveAll(array $versions): void;
 }

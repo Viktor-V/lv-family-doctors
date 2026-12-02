@@ -67,45 +67,23 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
         return $version;
     }
 
-    public function activate(ImportVersion $version): void
+    /**
+     * @param list<ImportVersion> $versions
+     */
+    public function saveAll(array $versions): void
     {
-        if ($version->id === null) {
-            throw new \InvalidArgumentException('The import version must be saved before activation.');
-        }
-
         $this->connection->beginTransaction();
 
         try {
-            $this->connection->executeStatement(
-                'UPDATE import_version SET status = ? WHERE source_key = ? AND status = ? AND id <> ?',
-                [
-                    ImportVersionStatus::Superseded->value,
-                    $version->region->value,
-                    ImportVersionStatus::Active->value,
-                    $version->id,
-                ],
-            );
-            $this->connection->executeStatement(
-                'UPDATE import_version SET status = ? WHERE id = ?',
-                [ImportVersionStatus::Active->value, $version->id],
-            );
+            foreach ($versions as $version) {
+                $this->save($version);
+            }
+
             $this->connection->commit();
         } catch (\Throwable $exception) {
             $this->connection->rollBack();
 
             throw $exception;
         }
-    }
-
-    public function markSuperseded(ImportVersion $version): void
-    {
-        if ($version->id === null) {
-            throw new \InvalidArgumentException('The import version must be saved before it can be superseded.');
-        }
-
-        $this->connection->executeStatement(
-            'UPDATE import_version SET status = ? WHERE id = ?',
-            [ImportVersionStatus::Superseded->value, $version->id],
-        );
     }
 }

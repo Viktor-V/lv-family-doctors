@@ -50,6 +50,45 @@ final readonly class ImportVersion
         );
     }
 
+    public function activate(): self
+    {
+        if ($this->status === ImportVersionStatus::Active) {
+            return $this;
+        }
+
+        if ($this->status !== ImportVersionStatus::Candidate) {
+            throw new \DomainException('Only a candidate version can be activated.');
+        }
+
+        return $this->withStatus(ImportVersionStatus::Active);
+    }
+
+    public function markSuperseded(): self
+    {
+        if ($this->status === ImportVersionStatus::Superseded) {
+            return $this;
+        }
+
+        if ($this->status !== ImportVersionStatus::Active) {
+            throw new \DomainException('Only an active version can be superseded.');
+        }
+
+        return $this->withStatus(ImportVersionStatus::Superseded);
+    }
+
+    public function reject(): self
+    {
+        if ($this->status === ImportVersionStatus::Rejected) {
+            return $this;
+        }
+
+        if ($this->status !== ImportVersionStatus::Candidate) {
+            throw new \DomainException('Only a candidate version can be rejected.');
+        }
+
+        return $this->withStatus(ImportVersionStatus::Rejected);
+    }
+
     public function isActive(): bool
     {
         return $this->status === ImportVersionStatus::Active;
@@ -58,5 +97,20 @@ final readonly class ImportVersion
     public function isUsable(): bool
     {
         return $this->status->isUsable();
+    }
+
+    private function withStatus(ImportVersionStatus $status): self
+    {
+        return new self(
+            $this->id,
+            $this->region,
+            $this->fileName,
+            $this->fileHash,
+            $this->importedAt,
+            $this->sourceModifiedAt,
+            $status,
+            $this->rowCount,
+            $this->validation,
+        );
     }
 }

@@ -99,44 +99,43 @@ final class DbalImportVersionRepositoryTest extends TestCase
     }
 
     #[Test]
-    public function itActivatesANewVersionAndSupersedesThePreviousOne(): void
+    public function itSavesMultipleVersionsInOrder(): void
     {
         $first = $this->repository->save($this->createVersion(str_repeat('a', 64)));
-        $this->repository->activate($first);
-
-        self::assertSame($first->id, $this->repository->findActiveByRegion(Region::Riga)?->id);
+        self::assertNotNull($first->id);
+        $first = $this->repository->save($first->activate());
 
         $second = $this->repository->save($this->createVersion(str_repeat('b', 64)));
-        $this->repository->activate($second);
+        self::assertNotNull($second->id);
+
+        $this->repository->saveAll([
+            $first->markSuperseded(),
+            $second->activate(),
+        ]);
 
         self::assertSame($second->id, $this->repository->findActiveByRegion(Region::Riga)?->id);
         self::assertSame(
-            ImportVersionStatus::Superseded,
-            $this->repository->findByRegionAndHash(Region::Riga, str_repeat('a', 64))?->status,
+            [ImportVersionStatus::Superseded, ImportVersionStatus::Active],
+            [
+                $this->repository->findByRegionAndHash(Region::Riga, str_repeat('a', 64))?->status,
+                $this->repository->findByRegionAndHash(Region::Riga, str_repeat('b', 64))?->status,
+            ],
         );
     }
 
     #[Test]
-    public function itMarksAVersionAsSuperseded(): void
+    public function itRollsBackAllVersionsOnFailure(): void
     {
-        $version = $this->repository->save($this->createVersion(str_repeat('a', 64)));
+        $version = $this->createVersion(str_repeat('a', 64));
+        $duplicate = $this->createVersion(str_repeat('a', 64));
 
-        $this->repository->markSuperseded($version);
+        try {
+            $this->repository->saveAll([$version, $duplicate]);
+            self::fail('Expected a unique constraint violation.');
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+        }
 
-        self::assertSame(
-            ImportVersionStatus::Superseded,
-            $this->repository->findByRegionAndHash(Region::Riga, str_repeat('a', 64))?->status,
-        );
-        self::assertNull($this->repository->findActiveByRegion(Region::Riga));
-    }
-
-    #[Test]
-    public function itRejectsActivationOfAnUnsavedVersion(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains('The import version must be saved before activation.');
-
-        $this->repository->activate($this->createVersion(str_repeat('a', 64)));
+        self::assertFalse($this->repository->existsByRegionAndHash(Region::Riga, str_repeat('a', 64)));
     }
 
     private function createVersion(string $fileHash): ImportVersion

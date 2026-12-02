@@ -45,21 +45,21 @@ final readonly class Practice
     public function withId(int $id): self
     {
         return new self(
-            id: $id,
-            versionId: $this->versionId,
-            addressId: $this->addressId,
-            doctorName: $this->doctorName,
-            specialty: $this->specialty,
-            institutionCode: $this->institutionCode,
-            institutionName: $this->institutionName,
-            phones: $this->phones,
-            email: $this->email,
-            territory: $this->territory,
-            patientsTotal: $this->patientsTotal,
-            patientsChildren: $this->patientsChildren,
-            practiceHours: $this->practiceHours,
-            receptionHours: $this->receptionHours,
-            rawData: $this->rawData,
+            $id,
+            $this->versionId,
+            $this->addressId,
+            $this->doctorName,
+            $this->specialty,
+            $this->institutionCode,
+            $this->institutionName,
+            $this->phones,
+            $this->email,
+            $this->territory,
+            $this->patientsTotal,
+            $this->patientsChildren,
+            $this->practiceHours,
+            $this->receptionHours,
+            $this->rawData,
         );
     }
 

@@ -38,15 +38,15 @@ final readonly class ImportVersion
     public function withId(int $id): self
     {
         return new self(
-            id: $id,
-            region: $this->region,
-            fileName: $this->fileName,
-            fileHash: $this->fileHash,
-            importedAt: $this->importedAt,
-            sourceModifiedAt: $this->sourceModifiedAt,
-            status: $this->status,
-            rowCount: $this->rowCount,
-            validation: $this->validation,
+            $id,
+            $this->region,
+            $this->fileName,
+            $this->fileHash,
+            $this->importedAt,
+            $this->sourceModifiedAt,
+            $this->status,
+            $this->rowCount,
+            $this->validation,
         );
     }
 

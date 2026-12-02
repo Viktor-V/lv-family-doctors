@@ -9,6 +9,7 @@ use App\Domain\Address\GeocodePrecision;
 use App\Domain\Address\GeocodeStatus;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalAddressRepository;
+use App\Infrastructure\Persistence\Dbal\Mapper\AddressRowMapper;
 use App\Tests\Support\SqliteDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -19,7 +20,10 @@ final class DbalAddressRepositoryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->repository = new DbalAddressRepository(SqliteDatabase::create());
+        $this->repository = new DbalAddressRepository(
+            SqliteDatabase::create(),
+            new AddressRowMapper(),
+        );
     }
 
     #[Test]
@@ -53,12 +57,12 @@ final class DbalAddressRepositoryTest extends TestCase
         self::assertNotNull($saved->id);
 
         $geocoded = $saved->withGeocode(
-            lat: 56.9496,
-            lon: 24.1052,
-            geocodeStatus: GeocodeStatus::Exact,
-            geocodePrecision: GeocodePrecision::House,
-            geocodeProvider: 'nominatim',
-            geocodedAt: new \DateTimeImmutable('2026-12-02 12:00:00'),
+            56.9496,
+            24.1052,
+            GeocodeStatus::Exact,
+            GeocodePrecision::House,
+            'nominatim',
+            new \DateTimeImmutable('2026-12-02 12:00:00'),
         );
 
         $this->repository->save($geocoded);
@@ -85,17 +89,17 @@ final class DbalAddressRepositoryTest extends TestCase
     private function createAddress(): Address
     {
         return new Address(
-            id: null,
-            normalizedAddress: 'riga, brivibas iela 1',
-            rawAddress: 'Rīga, Brīvības iela 1',
-            city: 'Rīga',
-            region: Region::Riga,
-            lat: null,
-            lon: null,
-            geocodeStatus: GeocodeStatus::Pending,
-            geocodePrecision: null,
-            geocodeProvider: null,
-            geocodedAt: null,
+            null,
+            'riga, brivibas iela 1',
+            'Rīga, Brīvības iela 1',
+            'Rīga',
+            Region::Riga,
+            null,
+            null,
+            GeocodeStatus::Pending,
+            null,
+            null,
+            null,
         );
     }
 }

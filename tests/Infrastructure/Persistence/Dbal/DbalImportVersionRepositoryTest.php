@@ -8,6 +8,7 @@ use App\Domain\Import\ImportVersion;
 use App\Domain\Import\ImportVersionStatus;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository;
+use App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper;
 use App\Tests\Support\SqliteDatabase;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,10 @@ final class DbalImportVersionRepositoryTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = SqliteDatabase::create();
-        $this->repository = new DbalImportVersionRepository($this->connection);
+        $this->repository = new DbalImportVersionRepository(
+            $this->connection,
+            new ImportVersionRowMapper(),
+        );
     }
 
     #[Test]
@@ -110,15 +114,15 @@ final class DbalImportVersionRepositoryTest extends TestCase
     private function createVersion(string $fileHash): ImportVersion
     {
         return new ImportVersion(
-            id: null,
-            region: Region::Riga,
-            fileName: 'riga.xlsx',
-            fileHash: $fileHash,
-            importedAt: new \DateTimeImmutable('2026-12-02 10:00:00'),
-            sourceModifiedAt: null,
-            status: ImportVersionStatus::Candidate,
-            rowCount: 12,
-            validation: ['warnings' => 1],
+            null,
+            Region::Riga,
+            'riga.xlsx',
+            $fileHash,
+            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            null,
+            ImportVersionStatus::Candidate,
+            12,
+            ['warnings' => 1],
         );
     }
 }

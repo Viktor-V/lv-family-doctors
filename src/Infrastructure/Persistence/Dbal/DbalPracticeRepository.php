@@ -6,16 +6,20 @@ namespace App\Infrastructure\Persistence\Dbal;
 
 use App\Domain\Practice\Practice;
 use App\Domain\Practice\PracticeRepository;
+use App\Infrastructure\Persistence\Dbal\Mapper\RowMapper;
 use Doctrine\DBAL\Connection;
-use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-#[AsAlias(PracticeRepository::class)]
 final readonly class DbalPracticeRepository implements PracticeRepository
 {
-    use DbalRowMapping;
+    use DbalValueEncoding;
 
-    public function __construct(private Connection $connection)
-    {
+    /**
+     * @param RowMapper<Practice> $mapper
+     */
+    public function __construct(
+        private Connection $connection,
+        private RowMapper $mapper,
+    ) {
     }
 
     public function findById(int $id): ?Practice
@@ -25,7 +29,7 @@ final readonly class DbalPracticeRepository implements PracticeRepository
             [$id],
         );
 
-        return $row === false ? null : $this->map($row);
+        return $row === false ? null : $this->mapper->map($row);
     }
 
     /**
@@ -41,7 +45,7 @@ final readonly class DbalPracticeRepository implements PracticeRepository
         $practices = [];
 
         foreach ($rows as $row) {
-            $practices[] = $this->map($row);
+            $practices[] = $this->mapper->map($row);
         }
 
         return $practices;
@@ -103,29 +107,5 @@ final readonly class DbalPracticeRepository implements PracticeRepository
         );
 
         return $practice;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function map(array $row): Practice
-    {
-        return new Practice(
-            id: $this->int($row['id']),
-            versionId: $this->int($row['version_id']),
-            addressId: $this->nullableInt($row['address_id'] ?? null),
-            doctorName: $this->string($row['doctor_name']),
-            specialty: $this->nullableString($row['specialty'] ?? null),
-            institutionCode: $this->nullableString($row['institution_code'] ?? null),
-            institutionName: $this->nullableString($row['institution_name'] ?? null),
-            phones: $this->stringList($row['phones'] ?? null),
-            email: $this->nullableString($row['email'] ?? null),
-            territory: $this->nullableString($row['territory'] ?? null),
-            patientsTotal: $this->nullableInt($row['patients_total'] ?? null),
-            patientsChildren: $this->nullableInt($row['patients_children'] ?? null),
-            practiceHours: $this->nullableStringMap($row['practice_hours'] ?? null),
-            receptionHours: $this->nullableStringMap($row['reception_hours'] ?? null),
-            rawData: $this->json($row['raw_data'] ?? null),
-        );
     }
 }

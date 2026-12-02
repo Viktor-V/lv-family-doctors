@@ -6,19 +6,20 @@ namespace App\Infrastructure\Persistence\Dbal;
 
 use App\Domain\Address\Address;
 use App\Domain\Address\AddressRepository;
-use App\Domain\Address\GeocodePrecision;
-use App\Domain\Address\GeocodeStatus;
-use App\Domain\Region;
+use App\Infrastructure\Persistence\Dbal\Mapper\RowMapper;
 use Doctrine\DBAL\Connection;
-use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-#[AsAlias(AddressRepository::class)]
 final readonly class DbalAddressRepository implements AddressRepository
 {
-    use DbalRowMapping;
+    use DbalValueEncoding;
 
-    public function __construct(private Connection $connection)
-    {
+    /**
+     * @param RowMapper<Address> $mapper
+     */
+    public function __construct(
+        private Connection $connection,
+        private RowMapper $mapper,
+    ) {
     }
 
     public function findByNormalizedAddress(string $normalizedAddress): ?Address
@@ -28,7 +29,7 @@ final readonly class DbalAddressRepository implements AddressRepository
             [$normalizedAddress],
         );
 
-        return $row === false ? null : $this->map($row);
+        return $row === false ? null : $this->mapper->map($row);
     }
 
     public function save(Address $address): Address
@@ -79,28 +80,5 @@ final readonly class DbalAddressRepository implements AddressRepository
         );
 
         return $address;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function map(array $row): Address
-    {
-        $region = $this->nullableString($row['region'] ?? null);
-        $precision = $this->nullableString($row['geocode_precision'] ?? null);
-
-        return new Address(
-            id: $this->int($row['id']),
-            normalizedAddress: $this->string($row['normalized_address']),
-            rawAddress: $this->string($row['raw_address']),
-            city: $this->nullableString($row['city'] ?? null),
-            region: $region === null ? null : Region::from($region),
-            lat: $this->nullableFloat($row['lat'] ?? null),
-            lon: $this->nullableFloat($row['lon'] ?? null),
-            geocodeStatus: GeocodeStatus::from($this->string($row['geocode_status'])),
-            geocodePrecision: $precision === null ? null : GeocodePrecision::from($precision),
-            geocodeProvider: $this->nullableString($row['geocode_provider'] ?? null),
-            geocodedAt: $this->nullableDateTime($row['geocoded_at'] ?? null),
-        );
     }
 }

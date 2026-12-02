@@ -10,6 +10,8 @@ use App\Domain\Practice\Practice;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository;
 use App\Infrastructure\Persistence\Dbal\DbalPracticeRepository;
+use App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper;
+use App\Infrastructure\Persistence\Dbal\Mapper\PracticeRowMapper;
 use App\Tests\Support\SqliteDatabase;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
@@ -24,8 +26,14 @@ final class DbalPracticeRepositoryTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = SqliteDatabase::create();
-        $this->repository = new DbalPracticeRepository($this->connection);
-        $this->versionRepository = new DbalImportVersionRepository($this->connection);
+        $this->repository = new DbalPracticeRepository(
+            $this->connection,
+            new PracticeRowMapper(),
+        );
+        $this->versionRepository = new DbalImportVersionRepository(
+            $this->connection,
+            new ImportVersionRowMapper(),
+        );
     }
 
     #[Test]
@@ -111,20 +119,20 @@ final class DbalPracticeRepositoryTest extends TestCase
         self::assertNotNull($version->id);
 
         $saved = $this->repository->save(new Practice(
-            id: null,
-            versionId: $version->id,
-            addressId: null,
-            doctorName: 'Jānis Kalniņš',
-            specialty: null,
-            institutionCode: null,
-            institutionName: null,
-            phones: [],
-            email: null,
-            territory: null,
-            patientsTotal: null,
-            patientsChildren: null,
-            practiceHours: [],
-            receptionHours: [],
+            null,
+            $version->id,
+            null,
+            'Jānis Kalniņš',
+            null,
+            null,
+            null,
+            [],
+            null,
+            null,
+            null,
+            null,
+            [],
+            [],
         ));
         self::assertNotNull($saved->id);
 
@@ -149,14 +157,14 @@ final class DbalPracticeRepositoryTest extends TestCase
     private function createVersion(string $fileHash): ImportVersion
     {
         return $this->versionRepository->save(new ImportVersion(
-            id: null,
-            region: Region::Riga,
-            fileName: 'doctors.xlsx',
-            fileHash: $fileHash,
-            importedAt: new \DateTimeImmutable('2026-12-02 10:00:00'),
-            sourceModifiedAt: null,
-            status: ImportVersionStatus::Candidate,
-            rowCount: 0,
+            null,
+            Region::Riga,
+            'doctors.xlsx',
+            $fileHash,
+            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            null,
+            ImportVersionStatus::Candidate,
+            0,
         ));
     }
 
@@ -171,21 +179,21 @@ final class DbalPracticeRepositoryTest extends TestCase
         ?int $patientsTotal = 1500,
     ): Practice {
         return new Practice(
-            id: $id,
-            versionId: $versionId,
-            addressId: null,
-            doctorName: $doctorName,
-            specialty: 'Ģimenes ārsts',
-            institutionCode: '12345',
-            institutionName: 'Rīgas 1. poliklīnika',
-            phones: $phones,
-            email: 'anna@example.com',
-            territory: 'Rīga',
-            patientsTotal: $patientsTotal,
-            patientsChildren: 200,
-            practiceHours: ['monday' => '08:00-17:00', 'tuesday' => null],
-            receptionHours: ['monday' => '09:00-12:00'],
-            rawData: ['source_row' => 42, 'nested' => ['a' => 1]],
+            $id,
+            $versionId,
+            null,
+            $doctorName,
+            'Ģimenes ārsts',
+            '12345',
+            'Rīgas 1. poliklīnika',
+            $phones,
+            'anna@example.com',
+            'Rīga',
+            $patientsTotal,
+            200,
+            ['monday' => '08:00-17:00', 'tuesday' => null],
+            ['monday' => '09:00-12:00'],
+            ['source_row' => 42, 'nested' => ['a' => 1]],
         );
     }
 }

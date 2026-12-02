@@ -62,17 +62,17 @@ final readonly class Address
     public function withId(int $id): self
     {
         return new self(
-            id: $id,
-            normalizedAddress: $this->normalizedAddress,
-            rawAddress: $this->rawAddress,
-            city: $this->city,
-            region: $this->region,
-            lat: $this->lat,
-            lon: $this->lon,
-            geocodeStatus: $this->geocodeStatus,
-            geocodePrecision: $this->geocodePrecision,
-            geocodeProvider: $this->geocodeProvider,
-            geocodedAt: $this->geocodedAt,
+            $id,
+            $this->normalizedAddress,
+            $this->rawAddress,
+            $this->city,
+            $this->region,
+            $this->lat,
+            $this->lon,
+            $this->geocodeStatus,
+            $this->geocodePrecision,
+            $this->geocodeProvider,
+            $this->geocodedAt,
         );
     }
 
@@ -85,17 +85,17 @@ final readonly class Address
         ?\DateTimeImmutable $geocodedAt,
     ): self {
         return new self(
-            id: $this->id,
-            normalizedAddress: $this->normalizedAddress,
-            rawAddress: $this->rawAddress,
-            city: $this->city,
-            region: $this->region,
-            lat: $lat,
-            lon: $lon,
-            geocodeStatus: $geocodeStatus,
-            geocodePrecision: $geocodePrecision,
-            geocodeProvider: $geocodeProvider,
-            geocodedAt: $geocodedAt,
+            $this->id,
+            $this->normalizedAddress,
+            $this->rawAddress,
+            $this->city,
+            $this->region,
+            $lat,
+            $lon,
+            $geocodeStatus,
+            $geocodePrecision,
+            $geocodeProvider,
+            $geocodedAt,
         );
     }
 

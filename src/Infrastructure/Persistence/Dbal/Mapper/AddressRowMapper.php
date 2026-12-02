@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Persistence\Dbal\Mapper;
+
+use App\Domain\Address\Address;
+use App\Domain\Address\GeocodePrecision;
+use App\Domain\Address\GeocodeStatus;
+use App\Domain\Region;
+use App\Infrastructure\Persistence\Dbal\DbalRowMapping;
+
+/**
+ * @implements RowMapper<Address>
+ */
+final readonly class AddressRowMapper implements RowMapper
+{
+    use DbalRowMapping;
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    public function map(array $row): Address
+    {
+        $region = $this->nullableString($row['region'] ?? null);
+        $precision = $this->nullableString($row['geocode_precision'] ?? null);
+
+        return new Address(
+            $this->int($row['id']),
+            $this->string($row['normalized_address']),
+            $this->string($row['raw_address']),
+            $this->nullableString($row['city'] ?? null),
+            $region === null ? null : Region::from($region),
+            $this->nullableFloat($row['lat'] ?? null),
+            $this->nullableFloat($row['lon'] ?? null),
+            GeocodeStatus::from($this->string($row['geocode_status'])),
+            $precision === null ? null : GeocodePrecision::from($precision),
+            $this->nullableString($row['geocode_provider'] ?? null),
+            $this->nullableDateTime($row['geocoded_at'] ?? null),
+        );
+    }
+}

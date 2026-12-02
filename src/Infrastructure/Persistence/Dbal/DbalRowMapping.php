@@ -6,11 +6,6 @@ namespace App\Infrastructure\Persistence\Dbal;
 
 trait DbalRowMapping
 {
-    private function formatDate(\DateTimeImmutable $date): string
-    {
-        return $date->format('Y-m-d H:i:s');
-    }
-
     private function string(mixed $value): string
     {
         return \is_string($value) ? $value : throw new \UnexpectedValueException('Expected a database string value.');
@@ -45,11 +40,6 @@ trait DbalRowMapping
         $date = $this->nullableString($value);
 
         return $date === null ? null : new \DateTimeImmutable($date);
-    }
-
-    private function encodeJson(mixed $value): string
-    {
-        return json_encode($value, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
     }
 
     private function decodeJson(mixed $value): mixed

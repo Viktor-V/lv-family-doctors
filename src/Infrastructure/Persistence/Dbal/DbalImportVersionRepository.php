@@ -8,16 +8,20 @@ use App\Domain\Import\ImportVersion;
 use App\Domain\Import\ImportVersionRepository;
 use App\Domain\Import\ImportVersionStatus;
 use App\Domain\Region;
+use App\Infrastructure\Persistence\Dbal\Mapper\RowMapper;
 use Doctrine\DBAL\Connection;
-use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-#[AsAlias(ImportVersionRepository::class)]
 final readonly class DbalImportVersionRepository implements ImportVersionRepository
 {
-    use DbalRowMapping;
+    use DbalValueEncoding;
 
-    public function __construct(private Connection $connection)
-    {
+    /**
+     * @param RowMapper<ImportVersion> $mapper
+     */
+    public function __construct(
+        private Connection $connection,
+        private RowMapper $mapper,
+    ) {
     }
 
     public function findByRegionAndHash(Region $region, string $fileHash): ?ImportVersion
@@ -27,7 +31,7 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
             [$region->value, $fileHash],
         );
 
-        return $row === false ? null : $this->map($row);
+        return $row === false ? null : $this->mapper->map($row);
     }
 
     public function existsByRegionAndHash(Region $region, string $fileHash): bool
@@ -47,7 +51,7 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
             [$region->value, ImportVersionStatus::Active->value],
         );
 
-        return $row === false ? null : $this->map($row);
+        return $row === false ? null : $this->mapper->map($row);
     }
 
     public function save(ImportVersion $version): ImportVersion
@@ -60,7 +64,7 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
             'source_modified_at' => $version->sourceModifiedAt instanceof \DateTimeImmutable ? $this->formatDate($version->sourceModifiedAt) : null,
             'status' => $version->status->value,
             'row_count' => $version->rowCount,
-            'validation' => json_encode($version->validation, \JSON_THROW_ON_ERROR),
+            'validation' => $this->encodeJson($version->validation),
         ];
 
         if ($version->id === null) {
@@ -135,26 +139,6 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
         $this->connection->executeStatement(
             'UPDATE import_version SET status = ? WHERE id = ?',
             [ImportVersionStatus::Superseded->value, $version->id],
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function map(array $row): ImportVersion
-    {
-        $sourceModifiedAt = $this->nullableString($row['source_modified_at'] ?? null);
-
-        return new ImportVersion(
-            id: $this->int($row['id']),
-            region: Region::from($this->string($row['source_key'])),
-            fileName: $this->string($row['file_name']),
-            fileHash: $this->string($row['file_hash']),
-            importedAt: new \DateTimeImmutable($this->string($row['imported_at'])),
-            sourceModifiedAt: $sourceModifiedAt === null ? null : new \DateTimeImmutable($sourceModifiedAt),
-            status: ImportVersionStatus::from($this->string($row['status'])),
-            rowCount: $this->int($row['row_count']),
-            validation: $this->json($row['validation'] ?? null),
         );
     }
 }

@@ -19,5 +19,27 @@ services:
     App\:
         resource: '../src/'
 
+    # Explicit mapper wiring keeps repositories free of DI attributes.
+    App\Infrastructure\Persistence\Dbal\DbalAddressRepository:
+        arguments:
+            $mapper: '@App\Infrastructure\Persistence\Dbal\Mapper\AddressRowMapper'
+
+    App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository:
+        arguments:
+            $mapper: '@App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper'
+
+    App\Infrastructure\Persistence\Dbal\DbalPracticeRepository:
+        arguments:
+            $mapper: '@App\Infrastructure\Persistence\Dbal\Mapper\PracticeRowMapper'
+
+    App\Domain\Address\AddressRepository:
+        alias: App\Infrastructure\Persistence\Dbal\DbalAddressRepository
+
+    App\Domain\Import\ImportVersionRepository:
+        alias: App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository
+
+    App\Domain\Practice\PracticeRepository:
+        alias: App\Infrastructure\Persistence\Dbal\DbalPracticeRepository
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

@@ -7,6 +7,8 @@ namespace App\Tests\Domain\Import;
 use App\Domain\Import\ImportVersion;
 use App\Domain\Import\ImportVersionStatus;
 use App\Domain\Region;
+use DateTimeImmutable;
+use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +39,7 @@ final class ImportVersionTest extends TestCase
     #[DataProvider('nonCandidateStatuses')]
     public function itCannotActivateANonCandidateVersion(ImportVersionStatus $status): void
     {
-        $this->expectException(\DomainException::class);
+        $this->expectException(DomainException::class);
 
         $this->createVersion($status)->activate();
     }
@@ -74,7 +76,7 @@ final class ImportVersionTest extends TestCase
     #[DataProvider('nonActiveStatuses')]
     public function itCannotSupersedeANonActiveVersion(ImportVersionStatus $status): void
     {
-        $this->expectException(\DomainException::class);
+        $this->expectException(DomainException::class);
 
         $this->createVersion($status)->markSuperseded();
     }
@@ -111,7 +113,7 @@ final class ImportVersionTest extends TestCase
     #[DataProvider('nonCandidateStatusesForReject')]
     public function itCannotRejectANonCandidateVersion(ImportVersionStatus $status): void
     {
-        $this->expectException(\DomainException::class);
+        $this->expectException(DomainException::class);
 
         $this->createVersion($status)->reject();
     }
@@ -132,7 +134,7 @@ final class ImportVersionTest extends TestCase
             Region::Riga,
             'riga.xlsx',
             str_repeat('a', 64),
-            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            new DateTimeImmutable('2026-12-02 10:00:00'),
             null,
             $status,
             12,

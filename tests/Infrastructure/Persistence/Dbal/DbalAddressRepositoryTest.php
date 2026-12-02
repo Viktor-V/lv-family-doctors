@@ -11,6 +11,7 @@ use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalAddressRepository;
 use App\Infrastructure\Persistence\Dbal\Mapper\AddressRowMapper;
 use App\Tests\Support\SqliteDatabase;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +63,7 @@ final class DbalAddressRepositoryTest extends TestCase
             GeocodeStatus::Exact,
             GeocodePrecision::House,
             'nominatim',
-            new \DateTimeImmutable('2026-12-02 12:00:00'),
+            new DateTimeImmutable('2026-12-02 12:00:00'),
         );
 
         $this->repository->save($geocoded);

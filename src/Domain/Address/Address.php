@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Address;
 
 use App\Domain\Region;
+use DateTimeImmutable;
+use InvalidArgumentException;
 
 final readonly class Address
 {
@@ -19,7 +21,7 @@ final readonly class Address
         public GeocodeStatus $geocodeStatus,
         public ?GeocodePrecision $geocodePrecision,
         public ?string $geocodeProvider,
-        public ?\DateTimeImmutable $geocodedAt,
+        public ?DateTimeImmutable $geocodedAt,
     ) {
         $this->assertAddress($normalizedAddress, $rawAddress);
         $this->assertCoordinates($lat, $lon);
@@ -29,33 +31,33 @@ final readonly class Address
     private function assertAddress(string $normalizedAddress, string $rawAddress): void
     {
         if (trim($normalizedAddress) === '') {
-            throw new \InvalidArgumentException('The normalized address must not be empty.');
+            throw new InvalidArgumentException('The normalized address must not be empty.');
         }
 
         if (trim($rawAddress) === '') {
-            throw new \InvalidArgumentException('The raw address must not be empty.');
+            throw new InvalidArgumentException('The raw address must not be empty.');
         }
     }
 
     private function assertCoordinates(?float $lat, ?float $lon): void
     {
         if (($lat === null) !== ($lon === null)) {
-            throw new \InvalidArgumentException('Latitude and longitude must both be set or both be null.');
+            throw new InvalidArgumentException('Latitude and longitude must both be set or both be null.');
         }
 
         if ($lat !== null && ($lat < -90.0 || $lat > 90.0)) {
-            throw new \InvalidArgumentException('Latitude must be between -90 and 90.');
+            throw new InvalidArgumentException('Latitude must be between -90 and 90.');
         }
 
         if ($lon !== null && ($lon < -180.0 || $lon > 180.0)) {
-            throw new \InvalidArgumentException('Longitude must be between -180 and 180.');
+            throw new InvalidArgumentException('Longitude must be between -180 and 180.');
         }
     }
 
     private function assertGeocodeStatus(GeocodeStatus $geocodeStatus, ?float $lat, ?float $lon): void
     {
         if ($geocodeStatus->isMappable() && ($lat === null || $lon === null)) {
-            throw new \InvalidArgumentException('A mappable address must have coordinates.');
+            throw new InvalidArgumentException('A mappable address must have coordinates.');
         }
     }
 
@@ -82,7 +84,7 @@ final readonly class Address
         GeocodeStatus $geocodeStatus,
         ?GeocodePrecision $geocodePrecision,
         ?string $geocodeProvider,
-        ?\DateTimeImmutable $geocodedAt,
+        ?DateTimeImmutable $geocodedAt,
     ): self {
         return new self(
             $this->id,

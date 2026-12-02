@@ -13,6 +13,7 @@ use App\Infrastructure\Persistence\Dbal\DbalPracticeRepository;
 use App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper;
 use App\Infrastructure\Persistence\Dbal\Mapper\PracticeRowMapper;
 use App\Tests\Support\SqliteDatabase;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -161,7 +162,7 @@ final class DbalPracticeRepositoryTest extends TestCase
             Region::Riga,
             'doctors.xlsx',
             $fileHash,
-            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            new DateTimeImmutable('2026-12-02 10:00:00'),
             null,
             ImportVersionStatus::Candidate,
             0,

@@ -11,6 +11,8 @@ use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository;
 use App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper;
 use App\Tests\Support\SqliteDatabase;
+use DateTimeImmutable;
+use DomainException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -98,7 +100,7 @@ final class ImportVersionActivatorTest extends TestCase
 
         $superseded = $this->repository->save($active->markSuperseded());
 
-        $this->expectException(\DomainException::class);
+        $this->expectException(DomainException::class);
 
         $this->activator->activate($superseded);
     }
@@ -110,7 +112,7 @@ final class ImportVersionActivatorTest extends TestCase
             Region::Riga,
             'riga.xlsx',
             $fileHash,
-            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            new DateTimeImmutable('2026-12-02 10:00:00'),
             null,
             ImportVersionStatus::Candidate,
             12,

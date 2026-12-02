@@ -10,6 +10,7 @@ use App\Domain\Import\ImportVersionStatus;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\Mapper\RowMapper;
 use Doctrine\DBAL\Connection;
+use Throwable;
 
 final readonly class DbalImportVersionRepository implements ImportVersionRepository
 {
@@ -80,7 +81,7 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
             }
 
             $this->connection->commit();
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             $this->connection->rollBack();
 
             throw $exception;

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Persistence\Dbal\Mapper;
 
 use App\Domain\Practice\Practice;
 use App\Infrastructure\Persistence\Dbal\DbalRowMapping;
+use InvalidArgumentException;
 
 /**
  * @implements RowMapper<Practice>
@@ -46,7 +47,7 @@ final readonly class PracticeRowMapper implements RowMapper
     public function toRow(object $object): array
     {
         if (!$object instanceof Practice) {
-            throw new \InvalidArgumentException('Expected a Practice instance.');
+            throw new InvalidArgumentException('Expected a Practice instance.');
         }
 
         return [

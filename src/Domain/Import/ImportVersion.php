@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Import;
 
 use App\Domain\Region;
+use DateTimeImmutable;
+use DomainException;
+use InvalidArgumentException;
 
 final readonly class ImportVersion
 {
@@ -16,22 +19,22 @@ final readonly class ImportVersion
         public Region $region,
         public string $fileName,
         public string $fileHash,
-        public \DateTimeImmutable $importedAt,
-        public ?\DateTimeImmutable $sourceModifiedAt,
+        public DateTimeImmutable $importedAt,
+        public ?DateTimeImmutable $sourceModifiedAt,
         public ImportVersionStatus $status,
         public int $rowCount,
         public array $validation = [],
     ) {
         if (trim($fileName) === '') {
-            throw new \InvalidArgumentException('The source file name must not be empty.');
+            throw new InvalidArgumentException('The source file name must not be empty.');
         }
 
         if (preg_match('/^[a-f0-9]{64}$/', $fileHash) !== 1) {
-            throw new \InvalidArgumentException('The source file hash must be a lowercase SHA-256 hash.');
+            throw new InvalidArgumentException('The source file hash must be a lowercase SHA-256 hash.');
         }
 
         if ($rowCount < 0) {
-            throw new \InvalidArgumentException('The row count must not be negative.');
+            throw new InvalidArgumentException('The row count must not be negative.');
         }
     }
 
@@ -57,7 +60,7 @@ final readonly class ImportVersion
         }
 
         if ($this->status !== ImportVersionStatus::Candidate) {
-            throw new \DomainException('Only a candidate version can be activated.');
+            throw new DomainException('Only a candidate version can be activated.');
         }
 
         return $this->withStatus(ImportVersionStatus::Active);
@@ -70,7 +73,7 @@ final readonly class ImportVersion
         }
 
         if ($this->status !== ImportVersionStatus::Active) {
-            throw new \DomainException('Only an active version can be superseded.');
+            throw new DomainException('Only an active version can be superseded.');
         }
 
         return $this->withStatus(ImportVersionStatus::Superseded);
@@ -83,7 +86,7 @@ final readonly class ImportVersion
         }
 
         if ($this->status !== ImportVersionStatus::Candidate) {
-            throw new \DomainException('Only a candidate version can be rejected.');
+            throw new DomainException('Only a candidate version can be rejected.');
         }
 
         return $this->withStatus(ImportVersionStatus::Rejected);

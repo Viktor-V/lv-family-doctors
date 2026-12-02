@@ -9,6 +9,8 @@ use App\Domain\Address\GeocodePrecision;
 use App\Domain\Address\GeocodeStatus;
 use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalRowMapping;
+use DateTimeImmutable;
+use InvalidArgumentException;
 
 /**
  * @implements RowMapper<Address>
@@ -48,7 +50,7 @@ final readonly class AddressRowMapper implements RowMapper
     public function toRow(object $object): array
     {
         if (!$object instanceof Address) {
-            throw new \InvalidArgumentException('Expected an Address instance.');
+            throw new InvalidArgumentException('Expected an Address instance.');
         }
 
         return [
@@ -61,7 +63,7 @@ final readonly class AddressRowMapper implements RowMapper
             'geocode_status' => $object->geocodeStatus->value,
             'geocode_precision' => $object->geocodePrecision?->value,
             'geocode_provider' => $object->geocodeProvider,
-            'geocoded_at' => $object->geocodedAt instanceof \DateTimeImmutable ? $this->formatDate($object->geocodedAt) : null,
+            'geocoded_at' => $object->geocodedAt instanceof DateTimeImmutable ? $this->formatDate($object->geocodedAt) : null,
         ];
     }
 }

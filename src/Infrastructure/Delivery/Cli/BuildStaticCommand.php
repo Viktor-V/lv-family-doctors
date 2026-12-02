@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Delivery\Cli;
 
+use DOMDocument;
+use DOMElement;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -75,7 +79,7 @@ final class BuildStaticCommand extends Command
     {
         $output = $input->getArgument('output');
         if (!\is_string($output) || $output === '') {
-            throw new \InvalidArgumentException('The output directory must be a non-empty string.');
+            throw new InvalidArgumentException('The output directory must be a non-empty string.');
         }
 
         $baseUrl = $this->optionString($input, 'base-url', '');
@@ -183,11 +187,11 @@ final class BuildStaticCommand extends Command
         $content = $response->getContent();
 
         if ($content === false || $response->getStatusCode() !== Response::HTTP_OK) {
-            throw new \RuntimeException(\sprintf('Unable to build "%s" (%s).', $route, $locale));
+            throw new RuntimeException(\sprintf('Unable to build "%s" (%s).', $route, $locale));
         }
 
         if (str_contains($content, 'sfwdt') || str_contains($content, 'Symfony-Debug-Toolbar')) {
-            throw new \RuntimeException(\sprintf('Debug toolbar leaked into "%s" (%s).', $route, $locale));
+            throw new RuntimeException(\sprintf('Debug toolbar leaked into "%s" (%s).', $route, $locale));
         }
 
         return $content;
@@ -214,7 +218,7 @@ final class BuildStaticCommand extends Command
     private function buildSitemap(array $config, string $dist, SymfonyStyle $io): void
     {
         $root = rtrim($config['scheme'].'://'.$config['host'], '/');
-        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom = new DOMDocument('1.0', 'UTF-8');
         $dom->formatOutput = true;
 
         $urlset = $this->createElementNS($dom, 'http://www.sitemaps.org/schemas/sitemap/0.9', 'urlset');
@@ -226,7 +230,7 @@ final class BuildStaticCommand extends Command
         }
 
         if ($dom->save($dist.'/sitemap.xml') === false) {
-            throw new \RuntimeException('Unable to write sitemap.xml.');
+            throw new RuntimeException('Unable to write sitemap.xml.');
         }
 
         $sitemapUrl = $root.$config['baseUrl'].'/sitemap.xml';
@@ -238,13 +242,13 @@ final class BuildStaticCommand extends Command
         $io->text('Built /sitemap.xml and /robots.txt');
     }
 
-    private function appendSitemapRoute(\DOMDocument $dom, \DOMElement $urlset, string $root, string $route): void
+    private function appendSitemapRoute(DOMDocument $dom, DOMElement $urlset, string $root, string $route): void
     {
         $urls = $this->sitemapUrls($root, $route);
         $defaultUrl = $urls['lv'] ?? null;
 
         if (!\is_string($defaultUrl)) {
-            throw new \RuntimeException('The default locale URL is missing from the sitemap.');
+            throw new RuntimeException('The default locale URL is missing from the sitemap.');
         }
 
         foreach ($urls as $localeUrl) {
@@ -276,7 +280,7 @@ final class BuildStaticCommand extends Command
         return $urls;
     }
 
-    private function appendAlternateLink(\DOMDocument $dom, \DOMElement $url, string $hreflang, string $href): void
+    private function appendAlternateLink(DOMDocument $dom, DOMElement $url, string $hreflang, string $href): void
     {
         $link = $this->createElementNS($dom, 'http://www.w3.org/1999/xhtml', 'xhtml:link');
         $link->setAttribute('rel', 'alternate');
@@ -285,23 +289,23 @@ final class BuildStaticCommand extends Command
         $url->appendChild($link);
     }
 
-    private function createElement(\DOMDocument $dom, string $name): \DOMElement
+    private function createElement(DOMDocument $dom, string $name): DOMElement
     {
         $element = $dom->createElement($name);
 
-        if (!$element instanceof \DOMElement) {
-            throw new \RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
+        if (!$element instanceof DOMElement) {
+            throw new RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
         }
 
         return $element;
     }
 
-    private function createElementNS(\DOMDocument $dom, string $namespace, string $name): \DOMElement
+    private function createElementNS(DOMDocument $dom, string $namespace, string $name): DOMElement
     {
         $element = $dom->createElementNS($namespace, $name);
 
-        if (!$element instanceof \DOMElement) {
-            throw new \RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
+        if (!$element instanceof DOMElement) {
+            throw new RuntimeException(\sprintf('Unable to create the "%s" XML element.', $name));
         }
 
         return $element;
@@ -312,7 +316,7 @@ final class BuildStaticCommand extends Command
         $assets = $this->projectDir.'/public/assets';
 
         if (!$this->filesystem->exists($assets)) {
-            throw new \RuntimeException('public/assets is missing. Run "php bin/console asset-map:compile" first.');
+            throw new RuntimeException('public/assets is missing. Run "php bin/console asset-map:compile" first.');
         }
 
         $this->filesystem->mirror($assets, $dist.'/assets');

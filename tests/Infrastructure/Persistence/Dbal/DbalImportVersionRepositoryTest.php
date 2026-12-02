@@ -10,6 +10,7 @@ use App\Domain\Region;
 use App\Infrastructure\Persistence\Dbal\DbalImportVersionRepository;
 use App\Infrastructure\Persistence\Dbal\Mapper\ImportVersionRowMapper;
 use App\Tests\Support\SqliteDatabase;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -72,8 +73,8 @@ final class DbalImportVersionRepositoryTest extends TestCase
             Region::Riga,
             'riga-updated.xlsx',
             str_repeat('a', 64),
-            new \DateTimeImmutable('2026-12-03 10:00:00'),
-            new \DateTimeImmutable('2026-12-01 09:00:00'),
+            new DateTimeImmutable('2026-12-03 10:00:00'),
+            new DateTimeImmutable('2026-12-01 09:00:00'),
             ImportVersionStatus::Candidate,
             42,
             ['warnings' => 2],
@@ -145,7 +146,7 @@ final class DbalImportVersionRepositoryTest extends TestCase
             Region::Riga,
             'riga.xlsx',
             $fileHash,
-            new \DateTimeImmutable('2026-12-02 10:00:00'),
+            new DateTimeImmutable('2026-12-02 10:00:00'),
             null,
             ImportVersionStatus::Candidate,
             12,

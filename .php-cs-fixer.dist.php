@@ -18,6 +18,11 @@ return (new PhpCsFixer\Config())
         '@Symfony:risky' => true,
         '@PHP85Migration' => true,
         'declare_strict_types' => true,
+        'global_namespace_import' => [
+            'import_classes' => true,
+            'import_constants' => false,
+            'import_functions' => false,
+        ],
         'phpdoc_align' => ['align' => 'left'],
         'yoda_style' => false,
     ])

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Practice;
 
+use InvalidArgumentException;
+
 final readonly class Practice
 {
     /**
@@ -30,15 +32,15 @@ final readonly class Practice
         public array $rawData = [],
     ) {
         if (trim($doctorName) === '') {
-            throw new \InvalidArgumentException('The doctor name must not be empty.');
+            throw new InvalidArgumentException('The doctor name must not be empty.');
         }
 
         if ($patientsTotal !== null && $patientsTotal < 0) {
-            throw new \InvalidArgumentException('The total patient count must not be negative.');
+            throw new InvalidArgumentException('The total patient count must not be negative.');
         }
 
         if ($patientsChildren !== null && $patientsChildren < 0) {
-            throw new \InvalidArgumentException('The child patient count must not be negative.');
+            throw new InvalidArgumentException('The child patient count must not be negative.');
         }
     }
 

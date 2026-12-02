@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Dbal;
 
+use DateTimeImmutable;
+use UnexpectedValueException;
+
 trait DbalRowMapping
 {
-    private function formatDate(\DateTimeImmutable $date): string
+    private function formatDate(DateTimeImmutable $date): string
     {
         return $date->format('Y-m-d H:i:s');
     }
 
     private function string(mixed $value): string
     {
-        return \is_string($value) ? $value : throw new \UnexpectedValueException('Expected a database string value.');
+        return \is_string($value) ? $value : throw new UnexpectedValueException('Expected a database string value.');
     }
 
     private function nullableString(mixed $value): ?string
@@ -23,7 +26,7 @@ trait DbalRowMapping
 
     private function int(mixed $value): int
     {
-        return is_numeric($value) ? (int) $value : throw new \UnexpectedValueException('Expected a database integer value.');
+        return is_numeric($value) ? (int) $value : throw new UnexpectedValueException('Expected a database integer value.');
     }
 
     private function nullableInt(mixed $value): ?int
@@ -37,14 +40,14 @@ trait DbalRowMapping
             return null;
         }
 
-        return is_numeric($value) ? (float) $value : throw new \UnexpectedValueException('Expected a database float value.');
+        return is_numeric($value) ? (float) $value : throw new UnexpectedValueException('Expected a database float value.');
     }
 
-    private function nullableDateTime(mixed $value): ?\DateTimeImmutable
+    private function nullableDateTime(mixed $value): ?DateTimeImmutable
     {
         $date = $this->nullableString($value);
 
-        return $date === null ? null : new \DateTimeImmutable($date);
+        return $date === null ? null : new DateTimeImmutable($date);
     }
 
     private function encodeJson(mixed $value): string

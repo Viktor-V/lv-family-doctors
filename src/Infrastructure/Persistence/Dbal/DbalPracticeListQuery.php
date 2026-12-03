@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence\Dbal;
 
 use App\Application\Practice\PracticeGroup;
+use App\Application\Practice\PracticeListItem;
 use App\Application\Practice\PracticeListQuery;
 use App\Application\Practice\RegionPractices;
 use App\Application\Practice\SettlementResolver;
@@ -50,13 +51,21 @@ final readonly class DbalPracticeListQuery implements PracticeListQuery
             [ImportVersionStatus::Active->value],
         );
 
-        /** @var array<string, array<string, list<\App\Application\Practice\PracticeListItem>>> $grouped */
+        /** @var array<string, array<string, array{title: string, subtitle: ?string, practices: list<PracticeListItem>}>> $grouped */
         $grouped = [];
 
         foreach ($rows as $row) {
             $practice = $this->mapper->map($row);
-            $label = $this->settlements->label($practice->region, $practice->address, $practice->territory);
-            $grouped[$practice->region->value][$label][] = $practice;
+            $title = $this->settlements->title($practice->address, $practice->territory);
+            $subtitle = $this->settlements->subtitle($practice->region, $practice->address, $practice->territory);
+            $key = $title."\0".($subtitle ?? '');
+
+            $grouped[$practice->region->value][$key] ??= [
+                'title' => $title,
+                'subtitle' => $subtitle,
+                'practices' => [],
+            ];
+            $grouped[$practice->region->value][$key]['practices'][] = $practice;
         }
 
         $regions = [];
@@ -71,12 +80,18 @@ final readonly class DbalPracticeListQuery implements PracticeListQuery
             $groups = [];
             $count = 0;
 
-            foreach ($items as $label => $practices) {
-                $groups[] = new PracticeGroup($label, $practices);
-                $count += \count($practices);
+            foreach ($items as $item) {
+                $groups[] = new PracticeGroup($item['title'], $item['subtitle'], $item['practices']);
+                $count += \count($item['practices']);
             }
 
-            usort($groups, static fn (PracticeGroup $a, PracticeGroup $b): int => strnatcasecmp($a->label, $b->label));
+            usort($groups, static function (PracticeGroup $a, PracticeGroup $b): int {
+                $byTitle = strnatcasecmp($a->title, $b->title);
+
+                return $byTitle !== 0
+                    ? $byTitle
+                    : strnatcasecmp((string) $a->subtitle, (string) $b->subtitle);
+            });
 
             $regions[] = new RegionPractices($region, $groups, $count);
         }

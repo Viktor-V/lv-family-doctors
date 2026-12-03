@@ -8,27 +8,30 @@ use App\Domain\Region;
 
 final readonly class SettlementResolver
 {
-    public function label(Region $region, string $address, ?string $territory): string
+    public function title(string $address, ?string $territory): string
     {
-        if ($region === Region::Riga && $territory !== null && trim($territory) !== '') {
-            return trim($territory);
-        }
-
-        return $this->resolve($address, $territory);
+        return $this->settlement($address) ?? $this->fallback($territory);
     }
 
-    public function resolve(string $address, ?string $territory): string
+    public function subtitle(Region $region, string $address, ?string $territory): ?string
     {
-        $parts = array_map(trim(...), explode(',', $address));
-        $parts = array_values(array_filter(
-            $parts,
-            static fn (string $part): bool => $part !== '' && preg_match('/^LV[-\s–—]?\d{4}$/iu', $part) !== 1,
-        ));
+        if ($region === Region::Riga) {
+            $territory = trim((string) $territory);
+
+            return $territory === '' ? null : $territory;
+        }
+
+        return $this->municipality($address);
+    }
+
+    public function settlement(string $address): ?string
+    {
+        $parts = $this->addressParts($address);
 
         for ($index = \count($parts) - 1; $index >= 0; --$index) {
             $part = $parts[$index];
 
-            if (preg_match('/\bnovads\b|\bnov\./iu', $part) === 1) {
+            if ($this->isMunicipality($part)) {
                 continue;
             }
 
@@ -39,9 +42,47 @@ final readonly class SettlementResolver
             return $part;
         }
 
+        return null;
+    }
+
+    public function municipality(string $address): ?string
+    {
+        $parts = $this->addressParts($address);
+
+        for ($index = \count($parts) - 1; $index >= 0; --$index) {
+            $part = $parts[$index];
+
+            if ($this->isMunicipality($part)) {
+                return preg_replace('/\bnov\.\s*$/iu', 'novads', $part) ?? $part;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function addressParts(string $address): array
+    {
+        $parts = array_map(trim(...), explode(',', $address));
+
+        return array_values(array_filter(
+            $parts,
+            static fn (string $part): bool => $part !== '' && preg_match('/^LV[-\s–—]?\d{4}$/iu', $part) !== 1,
+        ));
+    }
+
+    private function fallback(?string $territory): string
+    {
         $territory = trim((string) $territory);
 
         return $territory === '' ? 'Nezināma vieta' : $territory;
+    }
+
+    private function isMunicipality(string $part): bool
+    {
+        return preg_match('/\bnovads\b|\bnov\./iu', $part) === 1;
     }
 
     private function looksLikeStreet(string $part): bool

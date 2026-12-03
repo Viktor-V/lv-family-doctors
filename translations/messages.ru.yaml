@@ -41,12 +41,16 @@ list:
     show_on_map: Показать на карте
 
 region:
-    riga: Рига
-    kurzeme: Курземе
-    zemgale: Земгале
-    vidzeme: Видземе
-    latgale: Латгале
+    riga: Рижский регион
+    kurzeme: Курземский регион
+    zemgale: Земгальский регион
+    vidzeme: Видземский регион
+    latgale: Латгальский регион
 
+specialty:
+    family: Семейный врач
+    pediatrician: Педиатр
+    internist: Терапевт
 
 day:
     mon: Пн

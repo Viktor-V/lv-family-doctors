@@ -18,6 +18,7 @@ final readonly class PracticeListItem
         public Region $region,
         public string $doctorName,
         public ?string $specialty,
+        public ?string $specialtyKey,
         public ?string $institutionName,
         public string $address,
         public ?string $territory,
@@ -27,5 +28,22 @@ final readonly class PracticeListItem
         public ?int $patientsChildren,
         public array $receptionHours,
     ) {
+    }
+
+    public function hasDuplicateInstitutionName(): bool
+    {
+        if ($this->institutionName === null || trim($this->institutionName) === '') {
+            return false;
+        }
+
+        $tokens = preg_split('/\s+/u', mb_strtolower(trim($this->doctorName)), -1, \PREG_SPLIT_NO_EMPTY);
+
+        if ($tokens === false || $tokens === []) {
+            return false;
+        }
+
+        $institution = mb_strtolower($this->institutionName);
+
+        return array_all($tokens, static fn (string $token): bool => str_contains($institution, $token));
     }
 }

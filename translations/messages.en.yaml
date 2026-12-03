@@ -41,12 +41,16 @@ list:
     show_on_map: Show on map
 
 region:
-    riga: Rīga
-    kurzeme: Kurzeme
-    zemgale: Zemgale
-    vidzeme: Vidzeme
-    latgale: Latgale
+    riga: Riga region
+    kurzeme: Kurzeme region
+    zemgale: Zemgale region
+    vidzeme: Vidzeme region
+    latgale: Latgale region
 
+specialty:
+    family: Family doctor
+    pediatrician: Pediatrician
+    internist: Internist
 
 day:
     mon: Mon

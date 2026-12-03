@@ -41,12 +41,16 @@ list:
     show_on_map: Parādīt kartē
 
 region:
-    riga: Rīga
-    kurzeme: Kurzeme
-    zemgale: Zemgale
-    vidzeme: Vidzeme
-    latgale: Latgale
+    riga: Rīgas reģions
+    kurzeme: Kurzemes reģions
+    zemgale: Zemgales reģions
+    vidzeme: Vidzemes reģions
+    latgale: Latgales reģions
 
+specialty:
+    family: Ģimenes ārsts
+    pediatrician: Pediatrs
+    internist: Internists
 
 day:
     mon: Pr

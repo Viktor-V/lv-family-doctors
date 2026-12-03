@@ -19,12 +19,21 @@ final class SettlementResolverTest extends TestCase
     }
 
     #[Test]
-    public function itUsesTheTerritoryForRiga(): void
+    public function itBuildsTheRigaTitleAndSubtitle(): void
     {
-        self::assertSame(
-            'Centra rajons',
-            $this->resolver->label(Region::Riga, 'Bruņinieku iela 5, Rīga, LV-1001', 'Centra rajons'),
-        );
+        $address = 'Bruņinieku iela 5, Rīga, LV-1001';
+
+        self::assertSame('Rīga', $this->resolver->title($address, 'Centra rajons'));
+        self::assertSame('Centra rajons', $this->resolver->subtitle(Region::Riga, $address, 'Centra rajons'));
+    }
+
+    #[Test]
+    public function itBuildsTheJurmalaTitleAndSubtitle(): void
+    {
+        $address = 'Raiņa iela 98A, Jūrmala, LV-2016';
+
+        self::assertSame('Jūrmala', $this->resolver->title($address, 'Kauguri'));
+        self::assertSame('Kauguri', $this->resolver->subtitle(Region::Riga, $address, 'Kauguri'));
     }
 
     #[Test]
@@ -32,7 +41,7 @@ final class SettlementResolverTest extends TestCase
     {
         self::assertSame(
             'Skrunda',
-            $this->resolver->resolve('Kuldīgas iela 2, Skrunda, Kuldīgas novads, LV–3326', null),
+            $this->resolver->settlement('Kuldīgas iela 2, Skrunda, Kuldīgas novads, LV–3326'),
         );
     }
 
@@ -41,17 +50,17 @@ final class SettlementResolverTest extends TestCase
     {
         self::assertSame(
             'Liepas pagasts',
-            $this->resolver->resolve('Doktorāts, Liepas pagasts, Cēsu novads, LV-4131', null),
+            $this->resolver->settlement('Doktorāts, Liepas pagasts, Cēsu novads, LV-4131'),
         );
     }
 
     #[Test]
     public function itSkipsAnAbbreviatedMunicipality(): void
     {
-        self::assertSame(
-            'Naujenes pag.',
-            $this->resolver->resolve('Vienības iela 5-17, Lociki, Naujenes pag., Augšdaugavas nov., LV-5458', null),
-        );
+        $address = 'Vienības iela 5-17, Lociki, Naujenes pag., Augšdaugavas nov., LV-5458';
+
+        self::assertSame('Naujenes pag.', $this->resolver->settlement($address));
+        self::assertSame('Augšdaugavas novads', $this->resolver->municipality($address));
     }
 
     #[Test]
@@ -59,7 +68,7 @@ final class SettlementResolverTest extends TestCase
     {
         self::assertSame(
             'Test territory',
-            $this->resolver->resolve('Nezināma iela 1', 'Test territory'),
+            $this->resolver->title('Nezināma iela 1', 'Test territory'),
         );
     }
 }

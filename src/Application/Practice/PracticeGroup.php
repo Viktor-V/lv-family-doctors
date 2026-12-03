@@ -10,7 +10,8 @@ final readonly class PracticeGroup
      * @param list<PracticeListItem> $practices
      */
     public function __construct(
-        public string $label,
+        public string $title,
+        public ?string $subtitle,
         public array $practices,
     ) {
     }

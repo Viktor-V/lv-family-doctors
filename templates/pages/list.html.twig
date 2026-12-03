@@ -76,17 +76,28 @@
 
                 {% for group in region.groups %}
                     <section class="mt-4" data-list-city>
-                        <h3 class="text-sm font-semibold text-muted-foreground">{{ group.label }}</h3>
+                        <div class="flex items-baseline justify-between gap-3">
+                            <h3 class="text-sm font-semibold text-muted-foreground">
+                                {{ group.title }}
+                                {% if group.subtitle %}<span class="font-normal opacity-70">· {{ group.subtitle }}</span>{% endif %}
+                            </h3>
+                            <span class="shrink-0 text-xs text-muted-foreground">{{ group.practices|length }} {{ 'list.practices'|trans }}</span>
+                        </div>
 
                         <div class="mt-2 space-y-3">
                             {% for practice in group.practices %}
                                 <article class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card {% if loop.index > 2 %}hidden{% endif %}>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div>
-                                            <h4 class="text-base font-semibold">{{ practice.doctorName }}</h4>
-                                            <p class="mt-1 text-sm text-muted-foreground">{{ practice.institutionName }}</p>
+                                    {% set specialtyLabel = practice.specialtyKey ? ('specialty.' ~ practice.specialtyKey)|trans : practice.specialty %}
+                                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                        <div class="min-w-0">
+                                            <h4 class="text-base font-semibold break-words">{{ practice.doctorName }}</h4>
+                                            {% if practice.institutionName and not practice.hasDuplicateInstitutionName() %}
+                                                <p class="mt-1 text-sm text-muted-foreground break-words">{{ practice.institutionName }}</p>
+                                            {% endif %}
                                         </div>
-                                        <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{{ practice.specialty }}</span>
+                                        {% if specialtyLabel %}
+                                            <span class="w-fit shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{{ specialtyLabel }}</span>
+                                        {% endif %}
                                     </div>
 
                                     <div class="mt-3 space-y-1.5 text-sm">
@@ -107,13 +118,12 @@
                                                 {{ phone }}
                                             </a>
                                         {% endfor %}
-                                        {% if practice.emails is not empty %}
-                                            {% set email = practice.emails|first %}
+                                        {% for email in practice.emails %}
                                             <a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline" href="mailto:{{ email }}">
                                                 <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-mail" /></svg>
                                                 {{ email }}
                                             </a>
-                                        {% endif %}
+                                        {% endfor %}
                                     </div>
 
                                     <p class="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">

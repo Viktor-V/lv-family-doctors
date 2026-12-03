@@ -65,6 +65,12 @@ export default class extends Controller {
             return;
         }
 
+        this.chipTargets.forEach((chip) => {
+            chip.classList.remove('bg-secondary', 'text-secondary-foreground');
+            chip.classList.add('text-muted-foreground');
+            chip.setAttribute('aria-pressed', 'false');
+        });
+
         this.regionTargets.forEach((section) => {
             let regionVisible = false;
 

@@ -36,7 +36,8 @@ list:
     practices: practices
     patients: Patients
     children: Children
-    reception: Reception
+    reception: Doctor's appointments
+    practice_hours: Practice hours
     show_more: Show more
     show_on_map: Show on map
     service_area: Service area

@@ -11,6 +11,7 @@ final readonly class PracticeListItem
     /**
      * @param list<string> $phones
      * @param list<string> $emails
+     * @param array<string, string|null> $practiceHours
      * @param array<string, string|null> $receptionHours
      */
     public function __construct(
@@ -26,8 +27,27 @@ final readonly class PracticeListItem
         public array $emails,
         public ?int $patientsTotal,
         public ?int $patientsChildren,
+        public array $practiceHours,
         public array $receptionHours,
     ) {
+    }
+
+    public function hasPracticeHours(): bool
+    {
+        return $this->hasHours($this->practiceHours);
+    }
+
+    public function hasReceptionHours(): bool
+    {
+        return $this->hasHours($this->receptionHours);
+    }
+
+    /**
+     * @param array<string, string|null> $hours
+     */
+    private function hasHours(array $hours): bool
+    {
+        return array_any($hours, static fn (?string $value): bool => $value !== null);
     }
 
     public function hasDuplicateInstitutionName(): bool

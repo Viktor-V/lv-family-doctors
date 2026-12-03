@@ -36,7 +36,8 @@ final class DownloadImportFilesCommand extends Command
     {
         $this
             ->addOption('region', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only process the given region; may be repeated.')
-            ->addOption('source-dir', null, InputOption::VALUE_REQUIRED, 'Read files from a local directory instead of downloading them.');
+            ->addOption('source-dir', null, InputOption::VALUE_REQUIRED, 'Read files from a local directory instead of downloading them.')
+            ->addOption('force', null, InputOption::VALUE_NONE, 'Re-stage files that were already imported, so they are parsed again.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -48,7 +49,7 @@ final class DownloadImportFilesCommand extends Command
             return Command::INVALID;
         }
 
-        $results = $this->downloadImportFiles->download($sources);
+        $results = $this->downloadImportFiles->download($sources, (bool) $input->getOption('force'));
 
         return $this->renderResults($io, $results);
     }

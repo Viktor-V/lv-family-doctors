@@ -37,6 +37,7 @@ final readonly class PracticeListItemRowMapper
             $this->stringList($row['emails'] ?? null),
             $this->nullableInt($row['patients_total'] ?? null),
             $this->nullableInt($row['patients_children'] ?? null),
+            $this->nullableStringMap($row['practice_hours'] ?? null),
             $this->nullableStringMap($row['reception_hours'] ?? null),
         );
     }

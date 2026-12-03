@@ -44,6 +44,8 @@ RUN { \
         echo "xdebug.discover_client_host=false"; \
     } > /usr/local/etc/php/conf.d/xdebug.ini
 
+RUN echo "memory_limit=512M" > /usr/local/etc/php/conf.d/memory.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 RUN groupadd --gid "${GID}" app \

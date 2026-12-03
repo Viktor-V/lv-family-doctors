@@ -40,6 +40,7 @@ final readonly class DbalPracticeListQuery implements PracticeListQuery
                     p.emails,
                     p.patients_total,
                     p.patients_children,
+                    p.practice_hours,
                     p.reception_hours,
                     a.raw_address,
                     v.source_key

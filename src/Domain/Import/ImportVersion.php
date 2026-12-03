@@ -97,6 +97,15 @@ final readonly class ImportVersion
         return $this->withStatus(ImportVersionStatus::Superseded);
     }
 
+    public function reopen(): self
+    {
+        if ($this->status === ImportVersionStatus::Candidate) {
+            return $this;
+        }
+
+        return $this->withStatus(ImportVersionStatus::Candidate);
+    }
+
     public function reject(): self
     {
         if ($this->status === ImportVersionStatus::Rejected) {

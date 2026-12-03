@@ -24,6 +24,7 @@ final readonly class ImportDownloadedFiles
         private PracticeRepository $practices,
         private AddressRepository $addresses,
         private DoctorListReader $reader,
+        private HoursNormalizer $hours,
         private ImportFileStorage $storage,
         private TransactionManager $transactions,
     ) {
@@ -99,8 +100,8 @@ final readonly class ImportDownloadedFiles
                 $row->territory,
                 $counts['total'],
                 $counts['children'],
-                [],
-                [],
+                $this->hours->schedule($row->practiceHours),
+                $this->hours->schedule($row->receptionHours),
                 $row->rawData,
             ));
 

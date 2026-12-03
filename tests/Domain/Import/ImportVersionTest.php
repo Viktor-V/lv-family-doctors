@@ -91,6 +91,25 @@ final class ImportVersionTest extends TestCase
     }
 
     #[Test]
+    public function itReopensAnActiveVersionAsCandidate(): void
+    {
+        $active = $this->createVersion(ImportVersionStatus::Active);
+
+        $reopened = $active->reopen();
+
+        self::assertSame(ImportVersionStatus::Candidate, $reopened->status);
+        self::assertSame(ImportVersionStatus::Active, $active->status);
+    }
+
+    #[Test]
+    public function itKeepsACandidateVersionAsCandidate(): void
+    {
+        $candidate = $this->createVersion(ImportVersionStatus::Candidate);
+
+        self::assertSame($candidate, $candidate->reopen());
+    }
+
+    #[Test]
     public function itRejectsACandidateVersion(): void
     {
         $candidate = $this->createVersion(ImportVersionStatus::Candidate);

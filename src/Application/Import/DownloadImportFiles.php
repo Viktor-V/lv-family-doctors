@@ -24,18 +24,18 @@ final readonly class DownloadImportFiles
      *
      * @return list<DownloadResult>
      */
-    public function download(array $sources): array
+    public function download(array $sources, bool $force = false): array
     {
         $results = [];
 
         foreach ($sources as $source) {
-            $results[] = $this->downloadOne($source);
+            $results[] = $this->downloadOne($source, $force);
         }
 
         return $results;
     }
 
-    private function downloadOne(ImportSource $source): DownloadResult
+    private function downloadOne(ImportSource $source, bool $force): DownloadResult
     {
         $downloaded = null;
 
@@ -44,7 +44,9 @@ final readonly class DownloadImportFiles
             $existing = $this->versions->findByRegionAndHash($source->region, $downloaded->fileHash);
 
             if ($existing instanceof ImportVersion) {
-                return $this->handleExisting($source, $downloaded, $existing);
+                return $force
+                    ? $this->restage($source, $downloaded, $existing)
+                    : $this->handleExisting($source, $downloaded, $existing);
             }
 
             return $this->storeNew($source, $downloaded);
@@ -60,6 +62,29 @@ final readonly class DownloadImportFiles
                 $exception->getMessage(),
             );
         }
+    }
+
+    private function restage(
+        ImportSource $source,
+        DownloadedImportFile $downloaded,
+        ImportVersion $existing,
+    ): DownloadResult {
+        $this->storage->store($source->region, $downloaded->fileHash, $downloaded->temporaryPath);
+
+        try {
+            $this->versions->save($existing->reopen());
+        } catch (Throwable $exception) {
+            $this->storage->delete($source->region, $downloaded->fileHash);
+
+            throw $exception;
+        }
+
+        return new DownloadResult(
+            $source->region,
+            DownloadStatus::Stored,
+            $downloaded->fileHash,
+            'Re-staged for a forced import.',
+        );
     }
 
     private function handleExisting(

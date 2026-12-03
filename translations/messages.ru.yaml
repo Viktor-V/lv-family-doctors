@@ -36,7 +36,8 @@ list:
     practices: практики
     patients: Пациенты
     children: Дети
-    reception: Приём
+    reception: Приём врача
+    practice_hours: Часы работы практики
     show_more: Показать ещё
     show_on_map: Показать на карте
     service_area: Обслуживаемая территория

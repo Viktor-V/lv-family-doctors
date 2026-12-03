@@ -6,6 +6,7 @@ namespace App\Infrastructure\Import;
 
 use App\Application\Import\DoctorListReader;
 use App\Application\Import\DoctorRow;
+use App\Application\Import\HoursNormalizer;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\XLSX\Options;
 use OpenSpout\Reader\XLSX\Reader;
@@ -65,6 +66,9 @@ final readonly class OpenSpoutDoctorListReader implements DoctorListReader
         $phoneIndex = $this->headerIndex($headers, 'Tālruņa numurs', true);
         $emailIndex = $this->headerIndex($headers, 'Elektroniskā pasta adrese', true);
         $patientIndex = $this->headerIndex($headers, 'Reģistrēto pacientu', true);
+        $practiceHoursStart = $this->headerIndex($headers, 'Prakses darba laiks');
+        $receptionHoursStart = $this->headerIndex($headers, 'Ģimenes ārsta pieņemšanas laiks');
+        $this->assertDayHeaders($rows[$headerRow + 1] ?? [], $practiceHoursStart, $receptionHoursStart);
 
         $doctorRows = [];
 
@@ -92,6 +96,8 @@ final readonly class OpenSpoutDoctorListReader implements DoctorListReader
                 $this->nullableValue($values, $emailIndex),
                 $this->nullableValue($values, $territoryIndex),
                 $this->nullableValue($values, $patientIndex),
+                $this->hours($values, $practiceHoursStart),
+                $this->hours($values, $receptionHoursStart),
                 [
                     'row' => $rowNumber,
                     'values' => $this->rawValues($headers, $values),
@@ -114,6 +120,37 @@ final readonly class OpenSpoutDoctorListReader implements DoctorListReader
         }
 
         throw new RuntimeException('Unable to find the doctor list header row.');
+    }
+
+    /**
+     * @param array<int, string> $dayRow
+     */
+    private function assertDayHeaders(array $dayRow, int $practiceStart, int $receptionStart): void
+    {
+        $labels = ['Pr', 'O', 'T', 'C', 'Pk', 'S', 'Sv'];
+
+        foreach ($labels as $offset => $label) {
+            if ($this->value($dayRow, $practiceStart + $offset) !== $label
+                || $this->value($dayRow, $receptionStart + $offset) !== $label) {
+                throw new RuntimeException('Unexpected weekday layout in the import file.');
+            }
+        }
+    }
+
+    /**
+     * @param array<int, string> $values
+     *
+     * @return array<string, ?string>
+     */
+    private function hours(array $values, int $start): array
+    {
+        $hours = [];
+
+        foreach (HoursNormalizer::DAYS as $offset => $day) {
+            $hours[$day] = $this->nullableValue($values, $start + $offset);
+        }
+
+        return $hours;
     }
 
     /**

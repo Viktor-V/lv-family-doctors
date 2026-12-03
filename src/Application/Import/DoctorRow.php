@@ -7,6 +7,8 @@ namespace App\Application\Import;
 final readonly class DoctorRow
 {
     /**
+     * @param array<string, ?string> $practiceHours
+     * @param array<string, ?string> $receptionHours
      * @param array{row: int, values: array<string, string>} $rawData
      */
     public function __construct(
@@ -20,6 +22,8 @@ final readonly class DoctorRow
         public ?string $emails,
         public ?string $territory,
         public ?string $patients,
+        public array $practiceHours,
+        public array $receptionHours,
         public array $rawData,
     ) {
     }

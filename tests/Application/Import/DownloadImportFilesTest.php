@@ -29,8 +29,7 @@ final class DownloadImportFilesTest extends TestCase
         $importSource = $this->createImportSource();
         $downloaded = $this->createDownloadedFile();
 
-        $source = $this->createMock(ImportFileSource::class);
-        $source->expects(self::once())->method('fetch')->with($importSource)->willReturn($downloaded);
+        $source = $this->createFileSource($downloaded, $importSource);
 
         $versions = $this->createMock(ImportVersionRepository::class);
         $versions->expects(self::once())->method('findByRegionAndHash')->with(Region::Riga, self::HASH)->willReturn(null);
@@ -60,8 +59,7 @@ final class DownloadImportFilesTest extends TestCase
         $importSource = $this->createImportSource();
         $downloaded = $this->createDownloadedFile();
 
-        $source = $this->createMock(ImportFileSource::class);
-        $source->expects(self::once())->method('fetch')->willReturn($downloaded);
+        $source = $this->createFileSource($downloaded);
 
         $versions = $this->createMock(ImportVersionRepository::class);
         $versions->expects(self::once())->method('findByRegionAndHash')->willReturn($this->createVersion(ImportVersionStatus::Active));
@@ -79,13 +77,37 @@ final class DownloadImportFilesTest extends TestCase
     }
 
     #[Test]
+    public function itRestagesAKnownFileWhenForced(): void
+    {
+        $importSource = $this->createImportSource();
+        $downloaded = $this->createDownloadedFile();
+
+        $source = $this->createFileSource($downloaded);
+
+        $versions = $this->createMock(ImportVersionRepository::class);
+        $versions->expects(self::once())->method('findByRegionAndHash')->willReturn($this->createVersion(ImportVersionStatus::Active));
+        $versions->expects(self::once())->method('save')->with(self::callback(
+            static fn (ImportVersion $version): bool => $version->status === ImportVersionStatus::Candidate,
+        ))->willReturnArgument(0);
+
+        $storage = $this->createMock(ImportFileStorage::class);
+        $storage->expects(self::once())->method('store')->with(Region::Riga, self::HASH, '/tmp/import-file');
+        $storage->expects(self::never())->method('deleteTemporary');
+
+        $service = new DownloadImportFiles($versions, $source, $storage);
+        $results = $service->download([$importSource], true);
+
+        self::assertCount(1, $results);
+        self::assertSame(DownloadStatus::Stored, $results[0]->status);
+    }
+
+    #[Test]
     public function itRestoresAMissingStagedFileForACandidate(): void
     {
         $importSource = $this->createImportSource();
         $downloaded = $this->createDownloadedFile();
 
-        $source = $this->createMock(ImportFileSource::class);
-        $source->expects(self::once())->method('fetch')->willReturn($downloaded);
+        $source = $this->createFileSource($downloaded);
 
         $versions = $this->createMock(ImportVersionRepository::class);
         $versions->expects(self::once())->method('findByRegionAndHash')->willReturn($this->createVersion(ImportVersionStatus::Candidate));
@@ -109,8 +131,7 @@ final class DownloadImportFilesTest extends TestCase
         $importSource = $this->createImportSource();
         $downloaded = $this->createDownloadedFile();
 
-        $source = $this->createMock(ImportFileSource::class);
-        $source->expects(self::once())->method('fetch')->willReturn($downloaded);
+        $source = $this->createFileSource($downloaded);
 
         $versions = $this->createMock(ImportVersionRepository::class);
         $versions->expects(self::once())->method('findByRegionAndHash')->willReturn(null);
@@ -149,6 +170,22 @@ final class DownloadImportFilesTest extends TestCase
         self::assertCount(1, $results);
         self::assertSame(DownloadStatus::Failed, $results[0]->status);
         self::assertSame('network error', $results[0]->message);
+    }
+
+    private function createFileSource(
+        DownloadedImportFile $downloaded,
+        ?ImportSource $expectedSource = null,
+    ): ImportFileSource {
+        $source = $this->createMock(ImportFileSource::class);
+        $expectation = $source->expects(self::once())->method('fetch');
+
+        if ($expectedSource instanceof ImportSource) {
+            $expectation->with($expectedSource);
+        }
+
+        $expectation->willReturn($downloaded);
+
+        return $source;
     }
 
     private function createImportSource(): ImportSource

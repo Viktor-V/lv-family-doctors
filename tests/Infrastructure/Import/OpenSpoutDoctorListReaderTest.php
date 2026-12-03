@@ -44,6 +44,10 @@ final class OpenSpoutDoctorListReaderTest extends TestCase
         self::assertSame('Test territory', $rows[0]->territory);
         self::assertSame('100/5', $rows[0]->patients);
         self::assertSame('8-16', $rows[0]->rawData['values']['Prakses darba laiks'] ?? null);
+        self::assertSame('8-16', $rows[0]->practiceHours['mon']);
+        self::assertSame('8-16', $rows[0]->practiceHours['sun']);
+        self::assertSame('9-13', $rows[0]->receptionHours['mon']);
+        self::assertSame('9-13', $rows[0]->receptionHours['sun']);
         self::assertNull($rows[1]->patients);
     }
 

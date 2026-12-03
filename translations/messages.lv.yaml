@@ -36,7 +36,8 @@ list:
     practices: prakses
     patients: Pacienti
     children: Bērni
-    reception: Pieņemšana
+    reception: Ārsta pieņemšana
+    practice_hours: Prakses darba laiks
     show_more: Rādīt vairāk
     show_on_map: Parādīt kartē
     service_area: Apkalpojamā teritorija

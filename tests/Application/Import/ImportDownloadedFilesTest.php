@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Application\Import;
 
+use App\Application\Import\HoursNormalizer;
 use App\Application\Import\ImportDownloadedFiles;
 use App\Domain\Address\GeocodeStatus;
 use App\Domain\Import\ImportVersion;
@@ -73,6 +74,7 @@ final class ImportDownloadedFilesTest extends TestCase
             $practices,
             $addresses,
             new OpenSpoutDoctorListReader(),
+            new HoursNormalizer(),
             $storage,
             new DbalTransactionManager($connection),
         );
@@ -104,8 +106,24 @@ final class ImportDownloadedFilesTest extends TestCase
         self::assertSame(['a@example.com', 'b@example.com'], $imported[0]->emails);
         self::assertSame(100, $imported[0]->patientsTotal);
         self::assertSame(5, $imported[0]->patientsChildren);
-        self::assertSame([], $imported[0]->practiceHours);
-        self::assertSame([], $imported[0]->receptionHours);
+        self::assertSame([
+            'mon' => '08:00–16:00',
+            'tue' => '08:00–16:00',
+            'wed' => '08:00–16:00',
+            'thu' => '08:00–16:00',
+            'fri' => '08:00–16:00',
+            'sat' => '08:00–16:00',
+            'sun' => '08:00–16:00',
+        ], $imported[0]->practiceHours);
+        self::assertSame([
+            'mon' => '09:00–13:00',
+            'tue' => '09:00–13:00',
+            'wed' => '09:00–13:00',
+            'thu' => '09:00–13:00',
+            'fri' => '09:00–13:00',
+            'sat' => '09:00–13:00',
+            'sun' => '09:00–13:00',
+        ], $imported[0]->receptionHours);
         self::assertSame('Jānis Kalniņš', $imported[1]->doctorName);
         self::assertSame([], $imported[1]->phones);
         self::assertSame([], $imported[1]->emails);

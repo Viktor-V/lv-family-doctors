@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['chip', 'region'];
+    static targets = ['chip', 'region', 'search'];
 
     connect() {
         const firstRegion = this.chipTargets[0]?.dataset.region;
@@ -15,13 +15,33 @@ export default class extends Controller {
         const region = event.currentTarget.dataset.region;
 
         if (region) {
+            if (this.hasSearchTarget) {
+                this.searchTarget.value = '';
+            }
+
             this.select(region);
         }
     }
 
     select(region) {
+        this.activeRegion = region;
+
         this.regionTargets.forEach((section) => {
             section.hidden = section.dataset.region !== region;
+
+            section.querySelectorAll('[data-list-city]').forEach((city) => {
+                city.hidden = false;
+
+                const cards = city.querySelectorAll('[data-list-card]');
+                cards.forEach((card, index) => {
+                    card.hidden = index >= 2;
+                });
+
+                const button = city.querySelector('[data-action="list#showMore"]');
+                if (button) {
+                    button.hidden = cards.length <= 2;
+                }
+            });
         });
 
         this.chipTargets.forEach((chip) => {
@@ -32,6 +52,51 @@ export default class extends Controller {
             chip.classList.toggle('text-muted-foreground', !active);
             chip.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+    }
+
+    search() {
+        const term = this.normalizeText(this.searchTarget.value.trim());
+
+        if (term === '') {
+            if (this.activeRegion) {
+                this.select(this.activeRegion);
+            }
+
+            return;
+        }
+
+        this.regionTargets.forEach((section) => {
+            let regionVisible = false;
+
+            section.querySelectorAll('[data-list-city]').forEach((city) => {
+                let cityVisible = false;
+
+                city.querySelectorAll('[data-list-card]').forEach((card) => {
+                    const matches = this.normalizeText(card.textContent).includes(term);
+
+                    card.hidden = !matches;
+                    cityVisible ||= matches;
+                });
+
+                city.hidden = !cityVisible;
+
+                const button = city.querySelector('[data-action="list#showMore"]');
+                if (button) {
+                    button.hidden = true;
+                }
+
+                regionVisible ||= cityVisible;
+            });
+
+            section.hidden = !regionVisible;
+        });
+    }
+
+    normalizeText(value) {
+        return value
+            .toLocaleLowerCase()
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '');
     }
 
     showMore(event) {

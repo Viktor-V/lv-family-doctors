@@ -39,7 +39,6 @@ list:
     reception: Reception
     show_more: Show more
     show_on_map: Show on map
-    demo_data: Demo data
 
 region:
     riga: Rīga
@@ -48,16 +47,6 @@ region:
     vidzeme: Vidzeme
     latgale: Latgale
 
-city:
-    riga: Rīga
-    liepaja: Liepāja
-    kuldiga: Kuldīga
-    jelgava: Jelgava
-    bauska: Bauska
-    valmiera: Valmiera
-    cesis: Cēsis
-    daugavpils: Daugavpils
-    rezekne: Rēzekne
 
 day:
     mon: Mon

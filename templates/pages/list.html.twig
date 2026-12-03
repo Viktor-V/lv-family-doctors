@@ -31,7 +31,6 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h1 class="text-lg font-semibold">{{ 'list.title'|trans }}</h1>
-            <span class="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{{ 'list.demo_data'|trans }}</span>
         </div>
 
         <label class="mt-4 block">
@@ -40,6 +39,8 @@
                 class="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 type="search"
                 placeholder="{{ 'list.search_placeholder'|trans }}"
+                data-list-target="search"
+                data-action="input->list#search"
             >
         </label>
 
@@ -50,11 +51,11 @@
                         type="button"
                         data-list-target="chip"
                         data-action="list#selectRegion"
-                        data-region="{{ region.key }}"
+                        data-region="{{ region.region.value }}"
                         aria-pressed="{{ loop.first ? 'true' : 'false' }}"
                         class="rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors {{ loop.first ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                     >
-                        {{ ('region.' ~ region.key)|trans }} <span class="opacity-70">{{ region.count }}</span>
+                        {{ ('region.' ~ region.region.value)|trans }} <span class="opacity-70">{{ region.count }}</span>
                     </button>
                 {% endfor %}
             </div>
@@ -62,28 +63,28 @@
 
         {% for region in regions %}
             <section
-                id="region-{{ region.key }}"
+                id="region-{{ region.region.value }}"
                 data-list-target="region"
-                data-region="{{ region.key }}"
+                data-region="{{ region.region.value }}"
                 class="mt-8 scroll-mt-24"
                 {% if not loop.first %}hidden{% endif %}
             >
                 <div class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-                    <h2 class="text-xl font-semibold tracking-tight">{{ ('region.' ~ region.key)|trans }}</h2>
+                    <h2 class="text-xl font-semibold tracking-tight">{{ ('region.' ~ region.region.value)|trans }}</h2>
                     <span class="text-xs text-muted-foreground">{{ region.count }} {{ 'list.practices'|trans }}</span>
                 </div>
 
-                {% for city in region.cities %}
+                {% for group in region.groups %}
                     <section class="mt-4" data-list-city>
-                        <h3 class="text-sm font-semibold text-muted-foreground">{{ ('city.' ~ city.key)|trans }}</h3>
+                        <h3 class="text-sm font-semibold text-muted-foreground">{{ group.label }}</h3>
 
                         <div class="mt-2 space-y-3">
-                            {% for practice in city.practices %}
+                            {% for practice in group.practices %}
                                 <article class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card {% if loop.index > 2 %}hidden{% endif %}>
                                     <div class="flex items-start justify-between gap-3">
                                         <div>
-                                            <h4 class="text-base font-semibold">{{ practice.name }}</h4>
-                                            <p class="mt-1 text-sm text-muted-foreground">{{ practice.institution }}</p>
+                                            <h4 class="text-base font-semibold">{{ practice.doctorName }}</h4>
+                                            <p class="mt-1 text-sm text-muted-foreground">{{ practice.institutionName }}</p>
                                         </div>
                                         <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{{ practice.specialty }}</span>
                                     </div>
@@ -117,24 +118,28 @@
 
                                     <p class="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                                         <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-users" /></svg>
-                                        {{ 'list.patients'|trans }}: <span class="font-medium text-foreground">{{ practice.patients }}</span>
-                                        {% if practice.children > 0 %}
-                                            <span aria-hidden="true">·</span>
-                                            {{ 'list.children'|trans }}: <span class="font-medium text-foreground">{{ practice.children }}</span>
+                                        {% if practice.patientsTotal is not null %}
+                                            {{ 'list.patients'|trans }}: <span class="font-medium text-foreground">{{ practice.patientsTotal }}</span>
+                                            {% if practice.patientsChildren > 0 %}
+                                                <span aria-hidden="true">·</span>
+                                                {{ 'list.children'|trans }}: <span class="font-medium text-foreground">{{ practice.patientsChildren }}</span>
+                                            {% endif %}
                                         {% endif %}
                                     </p>
 
-                                    <div class="mt-3 border-t border-border pt-3">
-                                        <p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ 'list.reception'|trans }}</p>
-                                        <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-7">
-                                            {% for day, time in practice.hours %}
-                                                <div class="flex items-baseline justify-between gap-2 sm:block">
-                                                    <span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span>
-                                                    <span class="font-medium">{{ time ?? '—' }}</span>
-                                                </div>
-                                            {% endfor %}
+                                    {% if practice.receptionHours is not empty %}
+                                        <div class="mt-3 border-t border-border pt-3">
+                                            <p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ 'list.reception'|trans }}</p>
+                                            <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-7">
+                                                {% for day, time in practice.receptionHours %}
+                                                    <div class="flex items-baseline justify-between gap-2 sm:block">
+                                                        <span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span>
+                                                        <span class="font-medium">{{ time ?? '—' }}</span>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
                                         </div>
-                                    </div>
+                                    {% endif %}
 
                                     <div class="mt-4">
                                         <twig:Button as="a" href="{{ path('map', {_locale: app.request.locale, doctor: practice.id}) }}" variant="outline" size="sm">
@@ -145,7 +150,7 @@
                             {% endfor %}
                         </div>
 
-                        {% if city.practices|length > 2 %}
+                        {% if group.practices|length > 2 %}
                             <button
                                 type="button"
                                 data-action="list#showMore"

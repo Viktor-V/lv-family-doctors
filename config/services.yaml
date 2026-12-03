@@ -53,6 +53,9 @@ services:
     App\Application\Import\DoctorListReader:
         alias: App\Infrastructure\Import\OpenSpoutDoctorListReader
 
+    App\Application\Practice\PracticeListQuery:
+        alias: App\Infrastructure\Persistence\Dbal\DbalPracticeListQuery
+
     App\Application\TransactionManager:
         alias: App\Infrastructure\Persistence\Dbal\DbalTransactionManager
 

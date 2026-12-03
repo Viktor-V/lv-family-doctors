@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Delivery\Http;
 
-use App\Data\ListPreviewFixtures;
+use App\Application\Practice\PracticeListQuery;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,10 +52,10 @@ final class PageController extends AbstractController
         name: 'list',
         methods: ['GET'],
     )]
-    public function list(): Response
+    public function list(PracticeListQuery $practices): Response
     {
         return $this->render('pages/list.html.twig', [
-            'regions' => ListPreviewFixtures::regions(),
+            'regions' => $practices->getRegions(),
         ]);
     }
 

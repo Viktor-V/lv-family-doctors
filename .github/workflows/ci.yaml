@@ -106,7 +106,7 @@ jobs:
         run: vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text
 
       - name: Build Tailwind CSS
-        run: php bin/console tailwind:build
+        run: php bin/console tailwind:build --minify
 
       - name: Compile assets
         run: php bin/console asset-map:compile

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Delivery\Cli;
 
+use App\Infrastructure\Html\HtmlMinifier;
 use DOMDocument;
 use DOMElement;
 use InvalidArgumentException;
@@ -35,6 +36,7 @@ final class BuildStaticCommand extends Command
         private readonly RouterInterface $router,
         private readonly HttpKernelInterface $httpKernel,
         private readonly Filesystem $filesystem,
+        private readonly HtmlMinifier $htmlMinifier,
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
     ) {
@@ -142,7 +144,7 @@ final class BuildStaticCommand extends Command
     {
         $url = $this->router->generate($route, ['_locale' => $locale]);
         $response = $this->renderPage($url, $config);
-        $content = $this->responseContent($response, $route, $locale);
+        $content = $this->htmlMinifier->minify($this->responseContent($response, $route, $locale));
         $relativePath = $this->relativePath($url, $config['baseUrl']);
         $target = $dist.($relativePath === '/' ? '/index.html' : $relativePath.'/index.html');
 
@@ -157,7 +159,7 @@ final class BuildStaticCommand extends Command
     {
         $url = $this->router->generate('not_found');
         $response = $this->renderPage($url, $config);
-        $content = $this->responseContent($response, 'not_found', 'lv');
+        $content = $this->htmlMinifier->minify($this->responseContent($response, 'not_found', 'lv'));
 
         $this->filesystem->dumpFile($dist.'/404.html', $content);
         $io->text('Built /404.html');
@@ -313,13 +315,37 @@ final class BuildStaticCommand extends Command
 
     private function copyAssets(string $dist): void
     {
-        $assets = $this->projectDir.'/public/assets';
+        $manifestPath = $this->projectDir.'/var/assets/manifest.json';
 
-        if (!$this->filesystem->exists($assets)) {
-            throw new RuntimeException('public/assets is missing. Run "php bin/console asset-map:compile" first.');
+        if (!is_file($manifestPath)) {
+            throw new RuntimeException('The asset manifest is missing. Run "php bin/console asset-map:compile" first.');
         }
 
-        $this->filesystem->mirror($assets, $dist.'/assets');
+        $manifest = json_decode((string) file_get_contents($manifestPath), true, 512, \JSON_THROW_ON_ERROR);
+
+        if (!\is_array($manifest)) {
+            throw new RuntimeException('The asset manifest is invalid.');
+        }
+
+        foreach ($manifest as $publicPath) {
+            $this->copyAsset($dist, $publicPath);
+        }
+
         $this->filesystem->dumpFile($dist.'/.nojekyll', '');
+    }
+
+    private function copyAsset(string $dist, mixed $publicPath): void
+    {
+        if (!\is_string($publicPath) || !str_starts_with($publicPath, '/assets/')) {
+            return;
+        }
+
+        $source = $this->projectDir.'/public'.$publicPath;
+
+        if (!is_file($source)) {
+            throw new RuntimeException(\sprintf('Compiled asset is missing: %s', $source));
+        }
+
+        $this->filesystem->copy($source, $dist.$publicPath);
     }
 }

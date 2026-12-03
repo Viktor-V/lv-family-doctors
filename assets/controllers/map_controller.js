@@ -45,7 +45,9 @@ export default class extends Controller {
                 throw new Error(`Map data request failed: ${response.status}`);
             }
 
-            this.addPractices(await response.json());
+            const data = await response.json();
+            this.addPractices(data);
+            this.focusFromQuery(data);
         } catch (error) {
             console.error(error);
             this.showError();
@@ -108,6 +110,28 @@ export default class extends Controller {
         this.map.on('mouseleave', 'clusters', () => this.setCursor(''));
         this.map.on('mouseenter', 'practice-points', () => this.setCursor('pointer'));
         this.map.on('mouseleave', 'practice-points', () => this.setCursor(''));
+    }
+
+    focusFromQuery(data) {
+        const doctor = new URLSearchParams(window.location.search).get('doctor');
+
+        if (!doctor) {
+            return;
+        }
+
+        const feature = data.features.find((item) =>
+            item.properties.practices.some((practice) => String(practice.id) === doctor),
+        );
+
+        if (!feature) {
+            return;
+        }
+
+        this.map.easeTo({
+            center: feature.geometry.coordinates,
+            zoom: 14,
+        });
+        this.showPractices(feature);
     }
 
     expandCluster(event) {

@@ -20,6 +20,11 @@ about:
     data_source_title: Источник данных
     data_source_text: "Официальный список семейных врачей по территориям:"
     data_source_link: vmnvd.gov.lv
+    geocoding_title: Геокодирование
+    geocoding_text: "Адреса и координаты получены из открытых данных Государственного реестра адресов (Valsts zemes dienests, CC BY 4.0):"
+    geocoding_vzd_link: реестр адресов
+    geocoding_osm_text: "Часть координат уточнена по данным OpenStreetMap (© OpenStreetMap contributors, ODbL):"
+    geocoding_osm_link: openstreetmap.org
     disclaimer_title: Дисклеймер
     disclaimer_text: "Проект не связан с NVD/VMNVD. Данные принадлежат первоисточнику. Всегда проверяйте медицинскую информацию у практики или в официальном сервисе."
 

@@ -20,6 +20,11 @@ about:
     data_source_title: Data source
     data_source_text: "Official list of family doctors by territory:"
     data_source_link: vmnvd.gov.lv
+    geocoding_title: Geocoding
+    geocoding_text: "Addresses and coordinates come from the open State Address Register data (Valsts zemes dienests, CC BY 4.0):"
+    geocoding_vzd_link: address register
+    geocoding_osm_text: "Some coordinates were refined with OpenStreetMap data (© OpenStreetMap contributors, ODbL):"
+    geocoding_osm_link: openstreetmap.org
     disclaimer_title: Disclaimer
     disclaimer_text: "This project is not affiliated with NVD/VMNVD. The data belongs to the original source. Always verify medical information with the practice or the official service."
 

@@ -30,6 +30,21 @@ final readonly class DbalAddressRepository implements AddressRepository
         return $row === false ? null : $this->mapper->map($row);
     }
 
+    /**
+     * @return list<Address>
+     */
+    public function findAll(): array
+    {
+        $rows = $this->connection->fetchAllAssociative('SELECT * FROM addresses ORDER BY id');
+        $addresses = [];
+
+        foreach ($rows as $row) {
+            $addresses[] = $this->mapper->map($row);
+        }
+
+        return $addresses;
+    }
+
     public function save(Address $address): Address
     {
         $row = $this->mapper->toRow($address);

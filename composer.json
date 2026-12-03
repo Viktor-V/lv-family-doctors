@@ -6,6 +6,7 @@
         "ext-ctype": "*",
         "ext-dom": "*",
         "ext-iconv": "*",
+        "ext-intl": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",

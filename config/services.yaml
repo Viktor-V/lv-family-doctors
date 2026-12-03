@@ -56,6 +56,26 @@ services:
     App\Application\Practice\PracticeListQuery:
         alias: App\Infrastructure\Persistence\Dbal\DbalPracticeListQuery
 
+    App\Application\Geocoding\GeocodeAddresses:
+        arguments:
+            $primary: '@App\Infrastructure\Geocoding\Vzd\VzdAddressGeocoder'
+            $fallback: '@App\Infrastructure\Geocoding\Photon\PhotonAddressGeocoder'
+
+    App\Infrastructure\Geocoding\Vzd\VzdSourceDownloader:
+        arguments:
+            $sourceDir: '%kernel.project_dir%/var/geocode'
+            $addressUrl: '%vzd_address_url%'
+            $centroidsUrl: '%vzd_centroids_url%'
+
+    App\Infrastructure\Geocoding\Vzd\VzdAddressIndex:
+        arguments:
+            $addressPath: '%kernel.project_dir%/var/geocode/aw_eka.csv'
+            $centroidsPath: '%kernel.project_dir%/var/geocode/aw_vietu_centroidi.csv'
+
+    App\Infrastructure\Geocoding\Photon\PhotonClient:
+        arguments:
+            $endpoint: '%photon_geocoder_url%'
+
     App\Application\TransactionManager:
         alias: App\Infrastructure\Persistence\Dbal\DbalTransactionManager
 

@@ -20,6 +20,11 @@ about:
     data_source_title: Datu avots
     data_source_text: "Oficiālais ģimenes ārstu saraksts pa teritorijām:"
     data_source_link: vmnvd.gov.lv
+    geocoding_title: Ģeokodēšana
+    geocoding_text: "Adreses un koordinātas iegūtas no Valsts adrešu reģistra atvērtajiem datiem (Valsts zemes dienests, CC BY 4.0):"
+    geocoding_vzd_link: valsts adrešu reģistrs
+    geocoding_osm_text: "Daļa koordināšu precizēta ar OpenStreetMap datiem (© OpenStreetMap contributors, ODbL):"
+    geocoding_osm_link: openstreetmap.org
     disclaimer_title: Atruna
     disclaimer_text: "Šis projekts nav saistīts ar NVD/VMNVD. Dati pieder sākotnējam avotam. Medicīnisko informāciju vienmēr pārbaudiet pie prakses vai oficiālajā pakalpojumā."
 

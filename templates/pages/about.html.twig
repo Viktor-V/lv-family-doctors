@@ -24,6 +24,20 @@
         </section>
 
         <section class="mt-4 rounded-xl border border-border bg-card p-5 text-card-foreground">
+            <h2 class="text-base font-semibold">{{ 'about.geocoding_title'|trans }}</h2>
+            <p class="mt-2 text-sm text-muted-foreground">
+                {{ 'about.geocoding_text'|trans }}
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati" rel="noreferrer" target="_blank">
+                    {{ 'about.geocoding_vzd_link'|trans }}
+                </a>.
+                {{ 'about.geocoding_osm_text'|trans }}
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">
+                    {{ 'about.geocoding_osm_link'|trans }}
+                </a>.
+            </p>
+        </section>
+
+        <section class="mt-4 rounded-xl border border-border bg-card p-5 text-card-foreground">
             <h2 class="text-base font-semibold">{{ 'about.disclaimer_title'|trans }}</h2>
             <p class="mt-2 text-sm text-muted-foreground">{{ 'about.disclaimer_text'|trans }}</p>
         </section>

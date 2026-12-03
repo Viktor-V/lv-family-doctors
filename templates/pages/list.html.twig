@@ -160,7 +160,7 @@
                                             {% if practice.hasPracticeHours() %}
                                                 <div>
                                                     <p class="font-medium text-muted-foreground">{{ 'list.practice_hours'|trans }}</p>
-                                                    <div class="mt-1 grid grid-cols-2 gap-x-4">
+                                                    <div class="mt-1 grid grid-cols-[2fr_1fr] gap-x-4">
                                                         <div class="space-y-0.5">{% for day in weekdays %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>{% endfor %}</div>
                                                         <div class="space-y-0.5">{% for day in weekend %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>{% endfor %}</div>
                                                     </div>
@@ -169,7 +169,7 @@
                                             {% if practice.hasReceptionHours() %}
                                                 <div>
                                                     <p class="font-medium text-muted-foreground">{{ 'list.reception'|trans }}</p>
-                                                    <div class="mt-1 grid grid-cols-2 gap-x-4">
+                                                    <div class="mt-1 grid grid-cols-[2fr_1fr] gap-x-4">
                                                         <div class="space-y-0.5">{% for day in weekdays %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>{% endfor %}</div>
                                                         <div class="space-y-0.5">{% for day in weekend %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>{% endfor %}</div>
                                                     </div>

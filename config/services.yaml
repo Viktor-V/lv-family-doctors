@@ -56,6 +56,9 @@ services:
     App\Application\Practice\PracticeListQuery:
         alias: App\Infrastructure\Persistence\Dbal\DbalPracticeListQuery
 
+    App\Application\Practice\MapPracticeQuery:
+        alias: App\Infrastructure\Persistence\Dbal\DbalMapPracticeQuery
+
     App\Application\Geocoding\GeocodeAddresses:
         arguments:
             $primary: '@App\Infrastructure\Geocoding\Vzd\VzdAddressGeocoder'

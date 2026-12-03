@@ -1,0 +1,207 @@
+import { Controller } from '@hotwired/stimulus';
+import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.min.css';
+
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+const CENTER = [24.1052, 56.9496];
+
+export default class extends Controller {
+    static values = {
+        url: String,
+        workerUrl: String,
+        listUrl: String,
+        cardUrl: String,
+        openLabel: String,
+        cardsLabel: String,
+        error: String,
+    };
+
+    connect() {
+        setWorkerUrl(this.workerUrlValue);
+
+        this.map = new MapLibreMap({
+            container: this.element,
+            style: STYLE_URL,
+            center: CENTER,
+            zoom: 7,
+            minZoom: 6,
+            maxZoom: 14,
+        });
+
+        this.map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+        this.map.on('load', () => this.loadPractices());
+    }
+
+    disconnect() {
+        this.map?.remove();
+        this.map = null;
+    }
+
+    async loadPractices() {
+        try {
+            const response = await fetch(this.urlValue);
+
+            if (!response.ok) {
+                throw new Error(`Map data request failed: ${response.status}`);
+            }
+
+            this.addPractices(await response.json());
+        } catch (error) {
+            console.error(error);
+            this.showError();
+        }
+    }
+
+    addPractices(data) {
+        this.map.addSource('practices', {
+            type: 'geojson',
+            data,
+            cluster: true,
+            clusterMaxZoom: 12,
+            clusterRadius: 55,
+        });
+
+        this.map.addLayer({
+            id: 'clusters',
+            type: 'circle',
+            source: 'practices',
+            filter: ['has', 'point_count'],
+            paint: {
+                'circle-color': '#126fc6',
+                'circle-radius': ['step', ['get', 'point_count'], 17, 10, 22, 100, 28],
+                'circle-stroke-color': '#ffffff',
+                'circle-stroke-width': 2,
+            },
+        });
+
+        this.map.addLayer({
+            id: 'cluster-count',
+            type: 'symbol',
+            source: 'practices',
+            filter: ['has', 'point_count'],
+            layout: {
+                'text-field': ['get', 'point_count_abbreviated'],
+                'text-font': ['Noto Sans Bold'],
+                'text-size': 12,
+            },
+            paint: {
+                'text-color': '#ffffff',
+            },
+        });
+
+        this.map.addLayer({
+            id: 'practice-points',
+            type: 'circle',
+            source: 'practices',
+            filter: ['!', ['has', 'point_count']],
+            paint: {
+                'circle-color': '#126fc6',
+                'circle-radius': 6,
+                'circle-stroke-color': '#ffffff',
+                'circle-stroke-width': 2,
+            },
+        });
+
+        this.map.on('click', 'clusters', (event) => this.expandCluster(event));
+        this.map.on('click', 'practice-points', (event) => this.showPractices(event.features[0]));
+        this.map.on('mouseenter', 'clusters', () => this.setCursor('pointer'));
+        this.map.on('mouseleave', 'clusters', () => this.setCursor(''));
+        this.map.on('mouseenter', 'practice-points', () => this.setCursor('pointer'));
+        this.map.on('mouseleave', 'practice-points', () => this.setCursor(''));
+    }
+
+    expandCluster(event) {
+        const feature = event.features[0];
+        const source = this.map.getSource('practices');
+
+        source.getClusterExpansionZoom(feature.properties.cluster_id, (error, zoom) => {
+            if (error) {
+                return;
+            }
+
+            this.map.easeTo({
+                center: feature.geometry.coordinates,
+                zoom,
+            });
+        });
+    }
+
+    showPractices(feature) {
+        const properties = feature.properties;
+        const content = document.createElement('div');
+        content.className = 'map-popup';
+
+        const address = document.createElement('p');
+        address.className = 'map-popup__address';
+        address.textContent = properties.address;
+        content.append(address);
+
+        const count = properties.practices.length;
+        const multiple = count > 1;
+
+        properties.practices.slice(0, 3).forEach((practice) => {
+            content.append(this.practiceElement(practice, count === 1));
+        });
+
+        if (multiple) {
+            const all = document.createElement('a');
+            all.className = 'map-popup__card';
+            all.href = `${this.listUrlValue}?q=${encodeURIComponent(properties.address)}`;
+            all.textContent = `${this.cardsLabelValue} (${count}) →`;
+            content.append(all);
+        }
+
+        new Popup({ maxWidth: '340px', className: 'practice-popup' })
+            .setLngLat(feature.geometry.coordinates)
+            .setDOMContent(content)
+            .addTo(this.map);
+    }
+
+    practiceElement(practice, withCard) {
+        const item = document.createElement('div');
+        item.className = 'map-popup__practice';
+
+        const name = document.createElement('p');
+        name.className = 'map-popup__name';
+        name.textContent = practice.name;
+        item.append(name);
+
+        if (practice.phone) {
+            item.append(this.contactLink(`tel:${practice.phone.replace(/[^\d+]/g, '')}`, practice.phone));
+        }
+
+        if (practice.email) {
+            item.append(this.contactLink(`mailto:${practice.email}`, practice.email));
+        }
+
+        if (withCard) {
+            const card = document.createElement('a');
+            card.className = 'map-popup__card';
+            card.href = this.cardUrlValue.replace('__ID__', practice.id);
+            card.textContent = `${this.openLabelValue} →`;
+            item.append(card);
+        }
+
+        return item;
+    }
+
+    contactLink(href, label) {
+        const link = document.createElement('a');
+        link.className = 'map-popup__contact';
+        link.href = href;
+        link.textContent = label;
+
+        return link;
+    }
+
+    setCursor(cursor) {
+        this.map.getCanvas().style.cursor = cursor;
+    }
+
+    showError() {
+        const message = document.createElement('p');
+        message.className = 'map-error';
+        message.textContent = this.errorValue;
+        this.element.append(message);
+    }
+}

@@ -30,7 +30,9 @@ about:
 
 map:
     title: Karte
-    placeholder: Šeit tiks parādīta Latvijas karte ar ārstu atzīmēm.
+    open_card: Atvērt kartīti
+    open_cards: Atvērt visas kartītes
+    load_error: Neizdevās ielādēt kartes datus.
 
 list:
     title: Ģimenes ārsti

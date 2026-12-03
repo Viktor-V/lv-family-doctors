@@ -29,10 +29,10 @@ return [
     '@hotwired/stimulus' => ['version' => '3.2.2'],
     '@hotwired/turbo' => ['version' => '8.0.23'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
-    '@symfony/ux-leaflet-map' => ['path' => './vendor/symfony/ux-leaflet-map/assets/dist/map_controller.js'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
-    'leaflet' => ['version' => '1.9.4'],
-    'leaflet/dist/leaflet.min.css' => ['version' => '1.9.4', 'type' => 'css'],
+    'maplibre-gl' => ['version' => '6.20.0'],
+    'maplibre-gl/dist/maplibre-gl-worker.mjs' => ['version' => '6.20.0'],
+    'maplibre-gl/dist/maplibre-gl.min.css' => ['version' => '6.20.0', 'type' => 'css'],
     'shadcn/dist/tailwind.css' => ['version' => '4.23.1', 'type' => 'css'],
     'tw-animate-css/dist/tw-animate.css' => ['version' => '1.4.0', 'type' => 'css'],
 ];

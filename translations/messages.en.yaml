@@ -30,7 +30,9 @@ about:
 
 map:
     title: Map
-    placeholder: The Latvia map and doctor markers will be rendered here.
+    open_card: Open card
+    open_cards: Open all cards
+    load_error: Failed to load map data.
 
 list:
     title: Doctors

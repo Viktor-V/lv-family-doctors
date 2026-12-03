@@ -123,3 +123,62 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* OpenFreeMap practice popups */
+.map-popup {
+    max-height: min(60vh, 360px);
+    overflow-y: auto;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--foreground);
+}
+
+.map-popup__address {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.map-popup__practice {
+    border-top: 1px solid var(--border);
+    padding: 0.5rem 0;
+}
+
+.map-popup__name {
+    margin: 0 0 0.125rem;
+    font-weight: 600;
+}
+
+.map-popup__contact,
+.map-popup__card {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--muted-foreground);
+    text-decoration: none;
+}
+
+.map-popup__contact:hover,
+.map-popup__card:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+}
+
+.map-popup__card {
+    margin-top: 0.25rem;
+    color: var(--foreground);
+    font-weight: 500;
+}
+
+.map-error {
+    position: absolute;
+    inset: 1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--muted-foreground);
+}
+
+.practice-highlight {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

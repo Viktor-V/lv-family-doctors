@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Delivery\Http;
 
+use App\Application\Practice\MapGeoJson;
+use App\Application\Practice\MapPracticeQuery;
 use App\Application\Practice\PracticeListQuery;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\UX\Map\Bridge\Leaflet\LeafletOptions;
-use Symfony\UX\Map\Bridge\Leaflet\Option\TileLayer;
-use Symfony\UX\Map\Map;
-use Symfony\UX\Map\Point;
 
 final class PageController extends AbstractController
 {
@@ -23,18 +22,13 @@ final class PageController extends AbstractController
     )]
     public function map(): Response
     {
-        $map = new Map()
-            ->center(new Point(56.8796, 24.6032))
-            ->zoom(7)
-            ->minZoom(6)
-            ->maxZoom(14)
-            ->options(new LeafletOptions()->tileLayer(new TileLayer(
-                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                options: ['maxZoom' => 19],
-            )));
+        return $this->render('pages/map.html.twig');
+    }
 
-        return $this->render('pages/map.html.twig', ['map' => $map]);
+    #[Route(path: '/data/practices-map.json', name: 'map_data', methods: ['GET'])]
+    public function mapData(MapPracticeQuery $practices, MapGeoJson $geoJson): JsonResponse
+    {
+        return new JsonResponse($geoJson->featureCollection($practices->getAddresses()));
     }
 
     #[Route(

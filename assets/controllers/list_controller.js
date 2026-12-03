@@ -4,11 +4,66 @@ export default class extends Controller {
     static targets = ['chip', 'region', 'search'];
 
     connect() {
+        this.onHashChange = () => this.revealFromHash();
+        window.addEventListener('hashchange', this.onHashChange);
+
         const firstRegion = this.chipTargets[0]?.dataset.region;
 
         if (firstRegion) {
             this.select(firstRegion);
         }
+
+        const query = new URLSearchParams(window.location.search).get('q');
+
+        if (query && this.hasSearchTarget) {
+            this.searchTarget.value = query;
+            this.search();
+
+            return;
+        }
+
+        this.revealFromHash();
+    }
+
+    disconnect() {
+        window.removeEventListener('hashchange', this.onHashChange);
+    }
+
+    revealFromHash() {
+        const match = window.location.hash.match(/^#practice-(\d+)$/);
+
+        if (!match) {
+            return;
+        }
+
+        const card = this.element.querySelector(`[data-practice-id="${match[1]}"]`);
+
+        if (!card) {
+            return;
+        }
+
+        if (this.hasSearchTarget) {
+            this.searchTarget.value = '';
+        }
+
+        const section = card.closest('[data-region]');
+
+        if (section?.dataset.region) {
+            this.select(section.dataset.region);
+        }
+
+        card.hidden = false;
+
+        const group = card.closest('[data-list-city]');
+
+        if (group) {
+            group.hidden = false;
+        }
+
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('practice-highlight');
+
+        window.setTimeout(() => card.classList.remove('practice-highlight'), 2200);
     }
 
     selectRegion(event) {

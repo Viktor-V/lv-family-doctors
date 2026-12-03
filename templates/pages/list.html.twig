@@ -88,7 +88,7 @@
 
                         <div class="mt-2 space-y-3">
                             {% for practice in group.practices %}
-                                <article class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card {% if loop.index > 2 %}hidden{% endif %}>
+                                <article id="practice-{{ practice.id }}" class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card data-practice-id="{{ practice.id }}" {% if loop.index > 2 %}hidden{% endif %}>
                                     {% set specialtyLabel = practice.specialtyKey ? ('specialty.' ~ practice.specialtyKey)|trans : practice.specialty %}
                                     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                         <div class="min-w-0">

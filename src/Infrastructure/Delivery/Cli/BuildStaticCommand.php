@@ -66,6 +66,7 @@ final class BuildStaticCommand extends Command
         }
 
         $this->buildNotFound($config, $dist, $io);
+        $this->buildMapData($config, $dist, $io);
         $this->buildSitemap($config, $dist, $io);
         $this->copyAssets($dist);
 
@@ -212,6 +213,19 @@ final class BuildStaticCommand extends Command
         }
 
         return '/'.trim($path, '/');
+    }
+
+    /**
+     * @param array{output: string, baseUrl: string, host: string, scheme: string} $config
+     */
+    private function buildMapData(array $config, string $dist, SymfonyStyle $io): void
+    {
+        $url = $this->router->generate('map_data');
+        $response = $this->renderPage($url, $config);
+        $content = $this->responseContent($response, 'map_data', 'lv');
+
+        $this->filesystem->dumpFile($dist.'/data/practices-map.json', $content);
+        $io->text('Built /data/practices-map.json');
     }
 
     /**

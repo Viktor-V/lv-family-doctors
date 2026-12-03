@@ -40,7 +40,6 @@ final class DbalAddressRepositoryTest extends TestCase
         self::assertSame($saved->id, $found->id);
         self::assertSame('riga, brivibas iela 1', $found->normalizedAddress);
         self::assertSame('Rīga, Brīvības iela 1', $found->rawAddress);
-        self::assertSame('Rīga', $found->city);
         self::assertSame(Region::Riga, $found->region);
         self::assertNull($found->lat);
         self::assertNull($found->lon);
@@ -93,7 +92,6 @@ final class DbalAddressRepositoryTest extends TestCase
             null,
             'riga, brivibas iela 1',
             'Rīga, Brīvības iela 1',
-            'Rīga',
             Region::Riga,
             null,
             null,

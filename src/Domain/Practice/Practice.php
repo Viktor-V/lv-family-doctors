@@ -10,6 +10,7 @@ final readonly class Practice
 {
     /**
      * @param list<string> $phones
+     * @param list<string> $emails
      * @param array<string, string|null> $practiceHours
      * @param array<string, string|null> $receptionHours
      * @param array<string, mixed> $rawData
@@ -23,7 +24,7 @@ final readonly class Practice
         public ?string $institutionCode,
         public ?string $institutionName,
         public array $phones,
-        public ?string $email,
+        public array $emails,
         public ?string $territory,
         public ?int $patientsTotal,
         public ?int $patientsChildren,
@@ -55,7 +56,7 @@ final readonly class Practice
             $this->institutionCode,
             $this->institutionName,
             $this->phones,
-            $this->email,
+            $this->emails,
             $this->territory,
             $this->patientsTotal,
             $this->patientsChildren,

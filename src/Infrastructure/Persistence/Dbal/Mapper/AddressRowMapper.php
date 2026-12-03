@@ -31,7 +31,6 @@ final readonly class AddressRowMapper implements RowMapper
             $this->int($row['id']),
             $this->string($row['normalized_address']),
             $this->string($row['raw_address']),
-            $this->nullableString($row['city'] ?? null),
             $region === null ? null : Region::from($region),
             $this->nullableFloat($row['lat'] ?? null),
             $this->nullableFloat($row['lon'] ?? null),
@@ -56,7 +55,6 @@ final readonly class AddressRowMapper implements RowMapper
         return [
             'normalized_address' => $object->normalizedAddress,
             'raw_address' => $object->rawAddress,
-            'city' => $object->city,
             'region' => $object->region?->value,
             'lat' => $object->lat,
             'lon' => $object->lon,

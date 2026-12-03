@@ -57,7 +57,7 @@ final class DbalPracticeRepositoryTest extends TestCase
         self::assertSame('12345', $found->institutionCode);
         self::assertSame('Rīgas 1. poliklīnika', $found->institutionName);
         self::assertSame(['+371 12345678'], $found->phones);
-        self::assertSame('anna@example.com', $found->email);
+        self::assertSame(['anna@example.com'], $found->emails);
         self::assertSame('Rīga', $found->territory);
         self::assertSame(1500, $found->patientsTotal);
         self::assertSame(200, $found->patientsChildren);
@@ -128,7 +128,7 @@ final class DbalPracticeRepositoryTest extends TestCase
             null,
             null,
             [],
-            null,
+            [],
             null,
             null,
             null,
@@ -141,11 +141,32 @@ final class DbalPracticeRepositoryTest extends TestCase
 
         self::assertNotNull($found);
         self::assertSame([], $found->phones);
+        self::assertSame([], $found->emails);
         self::assertSame([], $found->practiceHours);
         self::assertSame([], $found->receptionHours);
         self::assertSame([], $found->rawData);
         self::assertNull($found->patientsTotal);
         self::assertFalse($found->hasPatientCounts());
+    }
+
+    #[Test]
+    public function itStoresMultiplePhonesAndEmails(): void
+    {
+        $version = $this->createVersion(str_repeat('a', 64));
+        self::assertNotNull($version->id);
+
+        $saved = $this->repository->save($this->createPractice(
+            $version->id,
+            phones: ['+371 11111111', '+371 22222222'],
+            emails: ['first@example.com', 'second@example.com'],
+        ));
+        self::assertNotNull($saved->id);
+
+        $found = $this->repository->findById($saved->id);
+
+        self::assertNotNull($found);
+        self::assertSame(['+371 11111111', '+371 22222222'], $found->phones);
+        self::assertSame(['first@example.com', 'second@example.com'], $found->emails);
     }
 
     #[Test]
@@ -171,6 +192,7 @@ final class DbalPracticeRepositoryTest extends TestCase
 
     /**
      * @param list<string> $phones
+     * @param list<string> $emails
      */
     private function createPractice(
         int $versionId,
@@ -178,6 +200,7 @@ final class DbalPracticeRepositoryTest extends TestCase
         string $doctorName = 'Anna Bērziņa',
         array $phones = ['+371 12345678'],
         ?int $patientsTotal = 1500,
+        array $emails = ['anna@example.com'],
     ): Practice {
         return new Practice(
             $id,
@@ -188,7 +211,7 @@ final class DbalPracticeRepositoryTest extends TestCase
             '12345',
             'Rīgas 1. poliklīnika',
             $phones,
-            'anna@example.com',
+            $emails,
             'Rīga',
             $patientsTotal,
             200,

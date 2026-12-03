@@ -106,10 +106,11 @@
                                                 {{ phone }}
                                             </a>
                                         {% endfor %}
-                                        {% if practice.email %}
-                                            <a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline" href="mailto:{{ practice.email }}">
+                                        {% if practice.emails is not empty %}
+                                            {% set email = practice.emails|first %}
+                                            <a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline" href="mailto:{{ email }}">
                                                 <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-mail" /></svg>
-                                                {{ practice.email }}
+                                                {{ email }}
                                             </a>
                                         {% endif %}
                                     </div>

@@ -39,6 +39,9 @@ list:
     reception: Приём
     show_more: Показать ещё
     show_on_map: Показать на карте
+    service_area: Обслуживаемая территория
+    show_full: Показать полностью
+    hide_full: Скрыть
 
 region:
     riga: Рижский регион

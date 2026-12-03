@@ -105,6 +105,22 @@ export default class extends Controller {
             .replace(/\p{Diacritic}/gu, '');
     }
 
+    toggleTerritory(event) {
+        const button = event.currentTarget;
+        const text = button.previousElementSibling;
+
+        if (!text) {
+            return;
+        }
+
+        const clamped = text.classList.toggle('line-clamp-2');
+
+        button.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+        button.textContent = clamped
+            ? button.dataset.showLabel
+            : button.dataset.hideLabel;
+    }
+
     showMore(event) {
         const city = event.currentTarget.closest('[data-list-city]');
         if (!city) {

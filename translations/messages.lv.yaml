@@ -39,6 +39,9 @@ list:
     reception: Pieņemšana
     show_more: Rādīt vairāk
     show_on_map: Parādīt kartē
+    service_area: Apkalpojamā teritorija
+    show_full: Rādīt pilnībā
+    hide_full: Paslēpt
 
 region:
     riga: Rīgas reģions

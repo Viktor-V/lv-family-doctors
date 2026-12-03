@@ -39,6 +39,9 @@ list:
     reception: Reception
     show_more: Show more
     show_on_map: Show on map
+    service_area: Service area
+    show_full: Show full
+    hide_full: Hide
 
 region:
     riga: Riga region

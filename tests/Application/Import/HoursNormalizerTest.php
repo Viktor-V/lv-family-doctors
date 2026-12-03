@@ -38,6 +38,17 @@ final class HoursNormalizerTest extends TestCase
     }
 
     #[Test]
+    public function itNormalizesRangesSeparatedBySpacesOrCommas(): void
+    {
+        self::assertSame('08:00–13:00; 15:00–19:00', $this->normalizer->normalize('08:00–13:00 15:00–19:00'));
+        self::assertSame('11:00–13:00; 15:00–19:00', $this->normalizer->normalize('11-13, 15-19'));
+        self::assertSame(
+            '08:00–12:00*; 14:00–18:00**',
+            $this->normalizer->normalize('08:00–12:00* 14:00–18:00**'),
+        );
+    }
+
+    #[Test]
     public function itTreatsDashesAndPracticeMarkersAsClosed(): void
     {
         self::assertNull($this->normalizer->normalize(''));

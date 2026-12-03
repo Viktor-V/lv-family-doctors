@@ -23,20 +23,45 @@ final readonly class HoursNormalizer
             return null;
         }
 
-        $parts = array_map(trim(...), explode(';', $value));
+        $ranges = $this->parseRanges($value);
+
+        if ($ranges !== null) {
+            return implode('; ', $ranges);
+        }
+
+        return $this->normalizeInsideText($value);
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function parseRanges(string $value): ?array
+    {
+        $matches = [];
+
+        if (preg_match_all('/\d{1,2}(?:[.:]\d{2})?\s*[–—−-]\s*\d{1,2}(?:[.:]\d{2})?/u', $value, $matches) === 0) {
+            return null;
+        }
+
+        $rest = preg_replace('/\d{1,2}(?:[.:]\d{2})?\s*[–—−-]\s*\d{1,2}(?:[.:]\d{2})?/u', '', $value);
+
+        if ($rest === null || preg_match('/^[\s;,]*$/u', $rest) !== 1) {
+            return null;
+        }
+
         $ranges = [];
 
-        foreach ($parts as $part) {
-            $range = $this->range($part);
+        foreach ($matches[0] as $match) {
+            $range = $this->range(trim($match));
 
             if ($range === null) {
-                return $this->normalizeInsideText($value);
+                return null;
             }
 
             $ranges[] = $range;
         }
 
-        return implode('; ', $ranges);
+        return $ranges;
     }
 
     /**
@@ -68,13 +93,15 @@ final readonly class HoursNormalizer
 
     private function normalizeInsideText(string $value): string
     {
-        return preg_replace_callback(
+        $result = preg_replace_callback(
             '/(?<!\d)(\d{1,2})(?:[.:](\d{2}))?\s*[–—−-]\s*(\d{1,2})(?:[.:](\d{2}))?(?!\d)/u',
             fn (array $matches): string => $this->time((int) $matches[1], $this->minutes($matches[2]))
                 .'–'
                 .$this->time((int) $matches[3], $this->minutes($matches[4] ?? '')),
             $value,
         ) ?? $value;
+
+        return preg_replace('/(\d{2}:\d{2}–\d{2}:\d{2})(\*{0,2})[\s,;]+(?=\d{1,2}:\d{2}–)/u', '$1$2; ', $result) ?? $result;
     }
 
     private function minutes(string $value): ?string

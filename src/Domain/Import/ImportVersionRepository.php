@@ -14,6 +14,11 @@ interface ImportVersionRepository
 
     public function findActiveByRegion(Region $region): ?ImportVersion;
 
+    /**
+     * @return list<ImportVersion>
+     */
+    public function findCandidates(): array;
+
     public function save(ImportVersion $version): ImportVersion;
 
     /**

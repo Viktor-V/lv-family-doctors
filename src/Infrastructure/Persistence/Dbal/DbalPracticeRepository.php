@@ -49,6 +49,11 @@ final readonly class DbalPracticeRepository implements PracticeRepository
         return $practices;
     }
 
+    public function deleteByVersionId(int $versionId): void
+    {
+        $this->connection->executeStatement('DELETE FROM practices WHERE version_id = ?', [$versionId]);
+    }
+
     public function save(Practice $practice): Practice
     {
         $row = $this->mapper->toRow($practice);

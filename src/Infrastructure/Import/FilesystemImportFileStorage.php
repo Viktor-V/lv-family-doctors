@@ -55,7 +55,7 @@ final readonly class FilesystemImportFileStorage implements ImportFileStorage
         return $this->stagingDir.'/'.$region->value;
     }
 
-    private function path(Region $region, string $fileHash): string
+    public function path(Region $region, string $fileHash): string
     {
         return $this->directory($region).'/'.$fileHash.'.xlsx';
     }

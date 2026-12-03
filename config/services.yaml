@@ -50,6 +50,12 @@ services:
     App\Application\Import\ImportSourceProvider:
         alias: App\Infrastructure\Import\VmnvdImportSourceProvider
 
+    App\Application\Import\DoctorListReader:
+        alias: App\Infrastructure\Import\OpenSpoutDoctorListReader
+
+    App\Application\TransactionManager:
+        alias: App\Infrastructure\Persistence\Dbal\DbalTransactionManager
+
     App\Infrastructure\Import\HttpImportFileSource:
         arguments:
             $temporaryDir: '%kernel.project_dir%/var/import/tmp'

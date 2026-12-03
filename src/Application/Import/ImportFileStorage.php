@@ -12,6 +12,8 @@ interface ImportFileStorage
 
     public function exists(Region $region, string $fileHash): bool;
 
+    public function path(Region $region, string $fileHash): string;
+
     public function delete(Region $region, string $fileHash): void;
 
     public function deleteTemporary(string $temporaryPath): void;

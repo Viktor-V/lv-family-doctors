@@ -14,4 +14,6 @@ interface PracticeRepository
     public function findByVersionId(int $versionId): array;
 
     public function save(Practice $practice): Practice;
+
+    public function deleteByVersionId(int $versionId): void;
 }

@@ -53,6 +53,25 @@ final readonly class DbalImportVersionRepository implements ImportVersionReposit
         return $row === false ? null : $this->mapper->map($row);
     }
 
+    /**
+     * @return list<ImportVersion>
+     */
+    public function findCandidates(): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT * FROM import_version WHERE status = ? ORDER BY id',
+            [ImportVersionStatus::Candidate->value],
+        );
+
+        $versions = [];
+
+        foreach ($rows as $row) {
+            $versions[] = $this->mapper->map($row);
+        }
+
+        return $versions;
+    }
+
     public function save(ImportVersion $version): ImportVersion
     {
         $row = $this->mapper->toRow($version);

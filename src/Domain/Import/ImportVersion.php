@@ -53,6 +53,24 @@ final readonly class ImportVersion
         );
     }
 
+    /**
+     * @param array<string, mixed> $validation
+     */
+    public function withResult(int $rowCount, array $validation): self
+    {
+        return new self(
+            $this->id,
+            $this->region,
+            $this->fileName,
+            $this->fileHash,
+            $this->importedAt,
+            $this->sourceModifiedAt,
+            $this->status,
+            $rowCount,
+            $validation,
+        );
+    }
+
     public function activate(): self
     {
         if ($this->status === ImportVersionStatus::Active) {

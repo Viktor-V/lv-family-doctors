@@ -9,7 +9,6 @@ use App\Application\Import\DownloadResult;
 use App\Application\Import\DownloadStatus;
 use App\Application\Import\ImportSource;
 use App\Application\Import\ImportSourceProvider;
-use App\Domain\Region;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,7 +16,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
-use ValueError;
 
 #[AsCommand(
     name: 'app:import:download',
@@ -25,6 +23,8 @@ use ValueError;
 )]
 final class DownloadImportFilesCommand extends Command
 {
+    use RegionOption;
+
     public function __construct(
         private readonly DownloadImportFiles $downloadImportFiles,
         private readonly ImportSourceProvider $sourceProvider,
@@ -87,31 +87,6 @@ final class DownloadImportFilesCommand extends Command
         }
 
         return $selected;
-    }
-
-    /**
-     * @return list<Region>|null
-     */
-    private function requestedRegions(InputInterface $input, SymfonyStyle $io): ?array
-    {
-        $regions = [];
-        $values = $input->getOption('region');
-
-        foreach (\is_array($values) ? $values : [] as $value) {
-            if (!\is_string($value)) {
-                continue;
-            }
-
-            try {
-                $regions[] = Region::from($value);
-            } catch (ValueError) {
-                $io->error(\sprintf('Unknown region: %s', $value));
-
-                return null;
-            }
-        }
-
-        return $regions;
     }
 
     private function sourceDir(InputInterface $input): ?string

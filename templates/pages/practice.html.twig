@@ -25,7 +25,7 @@
     {% set practiceSchema = practiceSchema|merge({geo: {'@type': 'GeoCoordinates', latitude: practice.lat, longitude: practice.lon}}) %}
 {% endif %}
 
-{% block title %}{{ practice.doctorName }} — {{ specialtyLabel ?? 'ģimenes ārsts' }} | LV Family Doctors{% endblock %}
+{% block title %}{{ practice.doctorName }} — {{ specialtyLabel ?? 'ģimenes ārsts' }} | {{ 'site.name'|trans }}{% endblock %}
 {% block meta_description %}{{ practice.doctorName }}, {{ practice.address }}. {{ 'practice.meta_description'|trans }}{% endblock %}
 {% block og_type %}profile{% endblock %}
 {% block structured_data %}

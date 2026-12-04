@@ -13,10 +13,13 @@ meta:
     not_found: Lapa nav atrasta
     doctors: Visi ģimenes ārsti
 
+site:
+    name: Ģimenes ārsti Latvijā
+
 about:
-    eyebrow: Neoficiāla vizualizācija
+    eyebrow: Neoficiāls direktorijs
     title: Ģimenes ārsti Latvijā
-    intro: "Statiska, kartē balstīta ģimenes ārstu direktorija Latvijā. Dati nāk no oficiālajiem NVD/VMNVD Excel sarakstiem un tiek parādīti vienā kartē un meklējamā sarakstā."
+    intro: "Statisks ģimenes ārstu direktorijs Latvijā ar karti un meklējamu sarakstu. Dati nāk no oficiālajiem NVD/VMNVD Excel sarakstiem."
     open_map: Atvērt karti
     browse_list: Skatīt sarakstu
     data_source_title: Datu avots

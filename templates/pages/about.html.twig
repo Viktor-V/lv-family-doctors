@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'meta.about'|trans }} | LV Family Doctors{% endblock %}
+{% block title %}{{ 'meta.about'|trans }} | {{ 'site.name'|trans }}{% endblock %}
 
 {% block body %}
     <main class="mx-auto w-full max-w-2xl px-4 py-8">
@@ -17,9 +17,7 @@
             <h2 class="text-base font-semibold">{{ 'about.data_source_title'|trans }}</h2>
             <p class="mt-2 text-sm text-muted-foreground">
                 {{ 'about.data_source_text'|trans }}
-                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.vmnvd.gov.lv/lv/gimenes-arsti-atbilstosi-teritorijam" rel="noreferrer" target="_blank">
-                    {{ 'about.data_source_link'|trans }}
-                </a>.
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.vmnvd.gov.lv/lv/gimenes-arsti-atbilstosi-teritorijam" rel="noreferrer" target="_blank">{{ 'about.data_source_link'|trans }}</a>.
             </p>
         </section>
 
@@ -27,13 +25,9 @@
             <h2 class="text-base font-semibold">{{ 'about.geocoding_title'|trans }}</h2>
             <p class="mt-2 text-sm text-muted-foreground">
                 {{ 'about.geocoding_text'|trans }}
-                <a class="font-medium text-foreground underline underline-offset-4" href="https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati" rel="noreferrer" target="_blank">
-                    {{ 'about.geocoding_vzd_link'|trans }}
-                </a>.
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati" rel="noreferrer" target="_blank">{{ 'about.geocoding_vzd_link'|trans }}</a>.
                 {{ 'about.geocoding_osm_text'|trans }}
-                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">
-                    {{ 'about.geocoding_osm_link'|trans }}
-                </a>.
+                <a class="font-medium text-foreground underline underline-offset-4" href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">{{ 'about.geocoding_osm_link'|trans }}</a>.
             </p>
         </section>
 

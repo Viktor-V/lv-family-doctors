@@ -183,7 +183,13 @@
     outline-offset: 2px;
 }
 
+.practice-popup .maplibregl-popup-content {
+    padding: 2.75rem 0.75rem 0.75rem;
+}
+
 .practice-popup .maplibregl-popup-close-button {
+    top: 0.25rem;
+    right: 0.25rem;
     width: 2rem;
     height: 2rem;
     font-size: 1.5rem;

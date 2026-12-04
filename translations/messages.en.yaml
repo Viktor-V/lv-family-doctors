@@ -1,8 +1,8 @@
 nav:
     map: Map
-    list: List
+    list: Doctors
     about: About
-    primary: Primary
+    primary: Main navigation
     languages: Languages
 
 meta:
@@ -13,22 +13,25 @@ meta:
     not_found: Page not found
     doctors: All family doctors
 
+site:
+    name: Family doctors in Latvia
+
 about:
-    eyebrow: Unofficial visualization
-    title: LV Family Doctors
-    intro: "A static, map-first directory of family doctors in Latvia. The data comes from the official NVD/VMNVD Excel lists and is presented as a single map and searchable list."
+    eyebrow: Unofficial directory
+    title: Family doctors in Latvia
+    intro: "A static directory of family doctors in Latvia with an interactive map and a searchable list. The data comes from the official NVD/VMNVD Excel lists."
     open_map: Open map
     browse_list: Browse list
     data_source_title: Data source
     data_source_text: "Official list of family doctors by territory:"
     data_source_link: vmnvd.gov.lv
     geocoding_title: Geocoding
-    geocoding_text: "Addresses and coordinates come from the open State Address Register data (Valsts zemes dienests, CC BY 4.0):"
+    geocoding_text: "Addresses and coordinates are based on open data from the State Address Register (Valsts zemes dienests, CC BY 4.0):"
     geocoding_vzd_link: address register
-    geocoding_osm_text: "Some coordinates were refined with OpenStreetMap data (© OpenStreetMap contributors, ODbL):"
+    geocoding_osm_text: "Some coordinates were refined using OpenStreetMap data (© OpenStreetMap contributors, ODbL):"
     geocoding_osm_link: openstreetmap.org
     disclaimer_title: Disclaimer
-    disclaimer_text: "This project is not affiliated with NVD/VMNVD. The data belongs to the original source. Always verify medical information with the practice or the official service."
+    disclaimer_text: "This project is not affiliated with NVD/VMNVD. Data remains the property of its original source. Always verify medical information with the practice or the official service."
 
 map:
     title: Map

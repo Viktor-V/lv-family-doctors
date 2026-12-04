@@ -31,6 +31,9 @@ about:
     geocoding_vzd_link: реестр адресов
     geocoding_osm_text: "Часть координат уточнена по данным OpenStreetMap (© OpenStreetMap contributors, ODbL):"
     geocoding_osm_link: openstreetmap.org
+    project_title: Проект
+    project_text: "Исходный код и документация доступны на GitHub:"
+    project_link: GitHub
     disclaimer_title: Дисклеймер
     disclaimer_text: "Проект не связан с NVD/VMNVD. Данные принадлежат первоисточнику. Всегда проверяйте медицинскую информацию у практики или в официальном сервисе."
 

@@ -31,6 +31,9 @@ about:
     geocoding_vzd_link: valsts adrešu reģistrs
     geocoding_osm_text: "Daļa koordināšu precizēta ar OpenStreetMap datiem (© OpenStreetMap contributors, ODbL):"
     geocoding_osm_link: openstreetmap.org
+    project_title: Projekts
+    project_text: "Pirmkods un dokumentācija pieejama GitHub:"
+    project_link: GitHub
     disclaimer_title: Atruna
     disclaimer_text: "Šis projekts nav saistīts ar NVD/VMNVD. Dati pieder sākotnējam avotam. Medicīnisko informāciju vienmēr pārbaudiet pie prakses vai oficiālajā pakalpojumā."
 

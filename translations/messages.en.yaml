@@ -31,6 +31,9 @@ about:
     geocoding_vzd_link: address register
     geocoding_osm_text: "Some coordinates were refined using OpenStreetMap data (© OpenStreetMap contributors, ODbL):"
     geocoding_osm_link: openstreetmap.org
+    project_title: Project
+    project_text: "Source code and documentation are available on GitHub:"
+    project_link: GitHub
     disclaimer_title: Disclaimer
     disclaimer_text: "This project is not affiliated with NVD/VMNVD. Data remains the property of its original source. Always verify medical information with the practice or the official service."
 

@@ -126,24 +126,18 @@ Data refresh is a separate `Refresh doctor data` workflow. It:
 5. if nothing changed, exits without a commit or deploy;
 6. otherwise runs tests, builds the site, commits `data/app.sqlite`, and deploys.
 
-### Fake cron
+### Schedule and keepalive
 
-The refresh workflow intentionally has **no `schedule:` trigger**. GitHub disables scheduled workflows after 60 days without repository activity, so an external cron calls `workflow_dispatch` instead.
+The refresh workflow runs daily at 04:00 UTC:
 
-Create a fine-grained GitHub token with `Actions: write` access to this repository, store it in the external scheduler, and call:
-
-```bash
-curl -X POST \
-  -H "Accept: application/vnd.github+json" \
-  -H "Authorization: Bearer $GITHUB_PAT" \
-  -H "X-GitHub-Api-Version: 2022-11-28" \
-  https://api.github.com/repos/Viktor-V/lv-family-doctors/actions/workflows/refresh-data.yaml/dispatches \
-  -d '{"ref":"main"}'
+```yaml
+schedule:
+  - cron: '0 4 * * *'
 ```
 
-Run it once a day, for example at 04:00 UTC with cron-job.org or any scheduler that supports HTTP requests. Do not put the token in the repository.
+GitHub disables scheduled workflows after 60 days without repository activity. To keep the schedule active, `Keepalive` runs monthly and commits `.github/keepalive`; this resets the 60-day counter.
 
-The workflow also accepts optional inputs: `force`, `dry_run`, and `deploy_only` (rebuild and deploy current `main` without importing).
+Both workflows can also be started manually from the Actions tab. The refresh workflow accepts optional inputs: `force`, `dry_run`, and `deploy_only` (rebuild and deploy current `main` without importing).
 
 ### Custom domain
 

@@ -1,8 +1,9 @@
 name: Refresh doctor data
 
 on:
-  # No schedule on purpose: GitHub disables scheduled workflows after 60 days
-  # without repository activity. An external cron calls this workflow instead.
+  # Daily refresh, plus manual runs with optional dry-run/deploy-only modes.
+  schedule:
+    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       force:

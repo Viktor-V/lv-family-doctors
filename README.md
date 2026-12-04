@@ -1,6 +1,6 @@
 # LV Family Doctors
 
-A static, map-first directory of family doctors (*ģimenes ārsti*) in Latvia.
+A static, map-first site for family doctors (*ģimenes ārsti*) in Latvia.
 The official data is published as per-region Excel files; this project aims to
 make it easier to search and explore on one interactive map with a list view.
 
@@ -143,9 +143,9 @@ Both workflows can also be started manually from the Actions tab. The refresh wo
 
 The Pages workflows read optional repository variables:
 
-- `SITE_HOST` — defaults to `<owner>.github.io`;
-- `SITE_BASE_URL` — defaults to `/<repository>`;
-- `SITE_CNAME` — optional custom domain written to `dist/CNAME`.
+- `SITE_HOST`: defaults to `<owner>.github.io`;
+- `SITE_BASE_URL`: defaults to `/<repository>`;
+- `SITE_CNAME`: optional custom domain written to `dist/CNAME`.
 
 After `arsti.id.lv` is confirmed, set:
 

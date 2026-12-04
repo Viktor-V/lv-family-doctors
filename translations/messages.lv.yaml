@@ -6,21 +6,21 @@ nav:
     languages: Valodas
 
 meta:
-    description: "Ģimenes ārstu direktorija Latvijā — karte, adreses, tālruņi un pieņemšanas laiki."
+    description: "Ģimenes ārstu saraksts Latvijā: karte, adreses, tālruņi un pieņemšanas laiki."
     about: Par projektu
     map: Karte
     list: Ģimenes ārsti
     not_found: Lapa nav atrasta
     doctors: Visi ģimenes ārsti
-    og_image_alt: "Ģimenes ārsti Latvijā — karte un meklējams saraksts"
+    og_image_alt: "Ģimenes ārsti Latvijā: karte un meklējams saraksts"
 
 site:
     name: Ģimenes ārsti Latvijā
 
 about:
-    eyebrow: Neoficiāls direktorijs
+    eyebrow: Neoficiāls saraksts
     title: Ģimenes ārsti Latvijā
-    intro: "Statisks ģimenes ārstu direktorijs Latvijā ar karti un meklējamu sarakstu. Dati nāk no oficiālajiem NVD/VMNVD Excel sarakstiem."
+    intro: "Ģimenes ārstu saraksts Latvijā ar karti un meklēšanu. Dati iegūti no oficiālajiem NVD/VMNVD Excel sarakstiem."
     open_map: Atvērt karti
     browse_list: Skatīt sarakstu
     data_source_title: Datu avots
@@ -32,7 +32,7 @@ about:
     geocoding_osm_text: "Daļa koordināšu precizēta ar OpenStreetMap datiem (© OpenStreetMap contributors, ODbL):"
     geocoding_osm_link: openstreetmap.org
     project_title: Projekts
-    project_text: "Pirmkods un dokumentācija pieejama GitHub:"
+    project_text: "Pirmkods un dokumentācija pieejami GitHub:"
     project_link: GitHub
     disclaimer_title: Atruna
     disclaimer_text: "Šis projekts nav saistīts ar NVD/VMNVD. Dati pieder sākotnējam avotam. Medicīnisko informāciju vienmēr pārbaudiet pie prakses vai oficiālajā pakalpojumā."

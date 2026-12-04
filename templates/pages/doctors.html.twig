@@ -23,7 +23,7 @@
                             {% for practice in group.practices %}
                                 <li class="break-words">
                                     <a class="font-medium underline-offset-4 hover:underline" href="{{ path('practice', {_locale: app.request.locale, id: practice.id}) }}">{{ practice.doctorName }}</a>
-                                    <span class="text-muted-foreground">— {{ practice.address }}</span>
+                                    <span class="text-muted-foreground">· {{ practice.address }}</span>
                                 </li>
                             {% endfor %}
                         </ul>

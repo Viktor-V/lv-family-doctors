@@ -25,7 +25,7 @@
     {% set practiceSchema = practiceSchema|merge({geo: {'@type': 'GeoCoordinates', latitude: practice.lat, longitude: practice.lon}}) %}
 {% endif %}
 
-{% block title %}{{ practice.doctorName }} — {{ specialtyLabel ?? 'ģimenes ārsts' }} | {{ 'site.name'|trans }}{% endblock %}
+{% block title %}{{ practice.doctorName }} · {{ specialtyLabel ?? ('specialty.family'|trans) }} | {{ 'site.name'|trans }}{% endblock %}
 {% block meta_description %}{{ practice.doctorName }}, {{ practice.address }}. {{ 'practice.meta_description'|trans }}{% endblock %}
 {% block og_type %}profile{% endblock %}
 {% block structured_data %}
@@ -106,12 +106,12 @@
                             <div class="mt-2 grid grid-cols-[2fr_1fr] gap-x-4">
                                 <div class="space-y-1">
                                     {% for day in ['mon', 'tue', 'wed', 'thu', 'fri'] %}
-                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>
+                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '-' }}</span></div>
                                     {% endfor %}
                                 </div>
                                 <div class="space-y-1">
                                     {% for day in ['sat', 'sun'] %}
-                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>
+                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '-' }}</span></div>
                                     {% endfor %}
                                 </div>
                             </div>
@@ -123,12 +123,12 @@
                             <div class="mt-2 grid grid-cols-[2fr_1fr] gap-x-4">
                                 <div class="space-y-1">
                                     {% for day in ['mon', 'tue', 'wed', 'thu', 'fri'] %}
-                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>
+                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '-' }}</span></div>
                                     {% endfor %}
                                 </div>
                                 <div class="space-y-1">
                                     {% for day in ['sat', 'sun'] %}
-                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>
+                                        <div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '-' }}</span></div>
                                     {% endfor %}
                                 </div>
                             </div>

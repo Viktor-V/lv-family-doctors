@@ -580,7 +580,7 @@ export default class extends Controller {
     dayRow(day, time) {
         const row = this.el('div', 'flex items-baseline justify-between gap-3');
         row.append(this.el('span', 'text-muted-foreground', this.labels.days[day]));
-        row.append(this.el('span', 'font-medium', time ?? '—'));
+        row.append(this.el('span', 'font-medium', time ?? '-'));
 
         return row;
     }

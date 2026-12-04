@@ -6,21 +6,21 @@ nav:
     languages: Languages
 
 meta:
-    description: "A directory of family doctors in Latvia — map, addresses, phone numbers and reception hours."
+    description: "A list of family doctors in Latvia: map, addresses, phone numbers and reception hours."
     about: About
     map: Map
     list: Doctors
     not_found: Page not found
     doctors: All family doctors
-    og_image_alt: "Family doctors in Latvia — map and searchable list"
+    og_image_alt: "Family doctors in Latvia: map and searchable list"
 
 site:
     name: Family doctors in Latvia
 
 about:
-    eyebrow: Unofficial directory
+    eyebrow: Unofficial guide
     title: Family doctors in Latvia
-    intro: "A static directory of family doctors in Latvia with an interactive map and a searchable list. The data comes from the official NVD/VMNVD Excel lists."
+    intro: "A list of family doctors in Latvia with an interactive map and search. The data comes from the official NVD/VMNVD Excel lists."
     open_map: Open map
     browse_list: Browse list
     data_source_title: Data source

@@ -19,6 +19,8 @@ export default class extends Controller {
     async connect() {
         this.popup = null;
         this.disconnected = false;
+        this.userInteracted = false;
+        this.autoLocating = false;
         this.onPopupKeydown = (event) => {
             if (event.key === 'Escape') {
                 this.popup?.remove();
@@ -76,7 +78,93 @@ export default class extends Controller {
         const attribution = this.map.getContainer().querySelector('.maplibregl-ctrl-attrib');
         attribution?.removeAttribute('open');
         attribution?.classList.remove('maplibregl-compact-show');
+
+        const geolocate = new maplibre.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: false,
+                timeout: 5000,
+                maximumAge: 300000,
+            },
+            trackUserLocation: false,
+            showAccuracyCircle: true,
+            showUserLocation: true,
+            fitBoundsOptions: { maxZoom: 12 },
+        });
+        this.map.addControl(geolocate, 'top-right');
+        this.geolocate = geolocate;
+
+        geolocate.on('geolocate', (event) => {
+            if (this.autoLocating && !this.isInLatvia(event.coords.latitude, event.coords.longitude)) {
+                this.map.easeTo({ center: CENTER, zoom: 7 });
+            }
+
+            this.autoLocating = false;
+        });
+        geolocate.on('error', () => {
+            this.autoLocating = false;
+        });
+
+        this.map.on('dragstart', () => {
+            this.userInteracted = true;
+        });
+        this.map.on('zoomstart', (event) => {
+            if (event.originalEvent) {
+                this.userInteracted = true;
+            }
+        });
+
         this.map.on('load', () => this.loadPractices());
+    }
+
+    async maybeLocate() {
+        if (this.userInteracted || !navigator.geolocation) {
+            return;
+        }
+
+        if (new URLSearchParams(window.location.search).has('doctor')) {
+            return;
+        }
+
+        let permission = 'prompt';
+
+        try {
+            permission = (await navigator.permissions.query({ name: 'geolocation' })).state;
+        } catch {
+            // Permissions API is not available in some browsers.
+        }
+
+        if (permission === 'denied') {
+            return;
+        }
+
+        if (permission === 'prompt') {
+            try {
+                if (sessionStorage.getItem('map-geolocation-prompted')) {
+                    return;
+                }
+
+                sessionStorage.setItem('map-geolocation-prompted', '1');
+            } catch {
+                // Ignore unavailable session storage.
+            }
+        }
+
+        if (this.userInteracted) {
+            return;
+        }
+
+        this.autoLocating = true;
+
+        if (this.geolocate?.trigger() === false) {
+            this.autoLocating = false;
+        }
+    }
+
+    isInLatvia(latitude, longitude) {
+        return latitude >= 55.4
+            && latitude <= 58.3
+            && longitude >= 20.5
+            && longitude <= 28.5;
     }
 
     disconnect() {
@@ -101,6 +189,7 @@ export default class extends Controller {
             const data = await response.json();
             this.addPractices(data);
             this.focusFromQuery(data);
+            this.maybeLocate();
         } catch (error) {
             console.error(error);
             this.showError();

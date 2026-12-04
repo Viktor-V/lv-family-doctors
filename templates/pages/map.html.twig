@@ -4,20 +4,27 @@
 
 {% block body %}
     <main class="h-[calc(100dvh-3.5rem)] p-3">
-        <div
-            id="map"
-            class="relative h-full overflow-hidden rounded-xl border border-border"
-            role="region"
-            aria-label="{{ 'map.title'|trans }}"
-            data-controller="map"
-            data-map-url-value="{{ path('map_data') }}"
-            data-map-worker-url-value="{{ asset('vendor/maplibre-gl/dist/maplibre-gl-worker.mjs.js') }}"
-            data-map-list-url-value="{{ path('list', {_locale: app.request.locale}) }}"
-            data-map-card-url-value="{{ path('list', {_locale: app.request.locale}) }}#practice-__ID__"
-            data-map-open-label-value="{{ 'map.open_card'|trans }}"
-            data-map-cards-label-value="{{ 'map.open_cards'|trans }}"
-            data-map-approximate-label-value="{{ 'map.approximate'|trans }}"
-            data-map-error-value="{{ 'map.load_error'|trans }}"
-        ></div>
+        <div class="relative h-full overflow-hidden rounded-xl border border-border">
+            <div
+                id="map"
+                class="h-full"
+                role="region"
+                aria-label="{{ 'map.title'|trans }}"
+                data-controller="map"
+                data-map-url-value="{{ path('map_data') }}"
+                data-map-worker-url-value="{{ asset('vendor/maplibre-gl/dist/maplibre-gl-worker.mjs.js') }}"
+                data-map-list-url-value="{{ path('list', {_locale: app.request.locale}) }}"
+                data-map-card-url-value="{{ path('list', {_locale: app.request.locale}) }}#practice-__ID__"
+                data-map-open-label-value="{{ 'map.open_card'|trans }}"
+                data-map-cards-label-value="{{ 'map.open_cards'|trans }}"
+                data-map-approximate-label-value="{{ 'map.approximate'|trans }}"
+                data-map-error-value="{{ 'map.load_error'|trans }}"
+            ></div>
+
+            <div class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-border bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
+                <p class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-[#126fc6]"></span>{{ 'map.exact_location'|trans }}</p>
+                <p class="mt-1 flex items-center gap-2"><span class="size-2.5 rounded-full bg-[#d97706]"></span>{{ 'map.approximate'|trans }}</p>
+            </div>
+        </div>
     </main>
 {% endblock %}

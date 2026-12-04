@@ -37,6 +37,7 @@ map:
     title: Map
     open_card: Open card
     open_cards: Open all cards
+    exact_location: Exact location
     approximate: Approximate location
     load_error: Failed to load map data.
 

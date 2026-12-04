@@ -18,6 +18,13 @@ export default class extends Controller {
     };
 
     connect() {
+        this.popup = null;
+        this.onPopupKeydown = (event) => {
+            if (event.key === 'Escape') {
+                this.popup?.remove();
+            }
+        };
+
         setWorkerUrl(this.workerUrlValue);
 
         this.map = new MapLibreMap({
@@ -34,8 +41,11 @@ export default class extends Controller {
     }
 
     disconnect() {
+        document.removeEventListener('keydown', this.onPopupKeydown);
+        this.popup?.remove();
         this.map?.remove();
         this.map = null;
+        this.popup = null;
     }
 
     async loadPractices() {
@@ -180,10 +190,34 @@ export default class extends Controller {
             content.append(all);
         }
 
-        new Popup({ maxWidth: '340px', className: 'practice-popup' })
+        this.popup?.remove();
+
+        const popup = new Popup({
+            maxWidth: '340px',
+            className: 'practice-popup',
+            focusAfterOpen: true,
+        })
             .setLngLat(feature.geometry.coordinates)
             .setDOMContent(content)
             .addTo(this.map);
+
+        this.popup = popup;
+        document.addEventListener('keydown', this.onPopupKeydown);
+        popup.on('close', () => {
+            document.removeEventListener('keydown', this.onPopupKeydown);
+
+            if (this.popup === popup) {
+                this.popup = null;
+            }
+        });
+
+        window.setTimeout(() => {
+            const element = popup.getElement();
+            const card = element?.querySelector('.map-popup__card');
+            const close = element?.querySelector('.maplibregl-popup-close-button');
+
+            (card ?? close)?.focus();
+        }, 0);
     }
 
     el(tag, className, text) {

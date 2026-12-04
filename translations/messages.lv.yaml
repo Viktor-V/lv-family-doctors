@@ -37,6 +37,7 @@ map:
     title: Karte
     open_card: Atvērt kartīti
     open_cards: Atvērt visas kartītes
+    exact_location: Precīza atrašanās vieta
     approximate: Aptuvena atrašanās vieta
     load_error: Neizdevās ielādēt kartes datus.
 

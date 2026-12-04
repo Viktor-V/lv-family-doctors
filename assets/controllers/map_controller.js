@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.min.css';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const CENTER = [24.1052, 56.9496];
+const POPUP_MARGIN = 12;
 
 export default class extends Controller {
     static values = {
@@ -142,7 +143,7 @@ export default class extends Controller {
             center: feature.geometry.coordinates,
             zoom: 14,
         });
-        this.showPractices(feature);
+        this.showPractices(feature, false);
     }
 
     expandCluster(event) {
@@ -161,10 +162,15 @@ export default class extends Controller {
         });
     }
 
-    showPractices(feature) {
+    showPractices(feature, center = true) {
         const properties = feature.properties;
+        const mapElement = this.map.getContainer();
+        const maxWidth = Math.max(160, Math.min(340, mapElement.clientWidth - POPUP_MARGIN * 2));
+        const maxHeight = Math.max(20, Math.floor(mapElement.clientHeight / 2) - 78);
         const content = document.createElement('div');
         content.className = 'map-popup';
+        content.style.maxHeight = `${maxHeight}px`;
+        content.style.overflowY = 'auto';
 
         const address = document.createElement('p');
         address.className = 'map-popup__address';
@@ -193,13 +199,20 @@ export default class extends Controller {
         this.popup?.remove();
 
         const popup = new Popup({
-            maxWidth: '340px',
+            maxWidth: `${maxWidth}px`,
             className: 'practice-popup',
             focusAfterOpen: true,
         })
             .setLngLat(feature.geometry.coordinates)
             .setDOMContent(content)
             .addTo(this.map);
+
+        if (center) {
+            this.map.easeTo({
+                center: feature.geometry.coordinates,
+                duration: 300,
+            });
+        }
 
         this.popup = popup;
         document.addEventListener('keydown', this.onPopupKeydown);

@@ -11,7 +11,6 @@ export default class extends Controller {
         url: String,
         workerUrl: String,
         listUrl: String,
-        cardUrl: String,
         openLabel: String,
         cardsLabel: String,
         approximateLabel: String,
@@ -194,21 +193,24 @@ export default class extends Controller {
 
         const count = properties.practices.length;
         const multiple = count > 1;
+        const listUrl = `${this.listUrlValue}?q=${encodeURIComponent(properties.address)}`;
 
         properties.practices.slice(0, 3).forEach((practice) => {
-            practices.append(this.practiceElement(practice, count === 1));
+            practices.append(this.practiceElement(practice));
         });
 
         content.append(practices);
 
-        if (multiple) {
-            const all = document.createElement('a');
-            all.className = 'map-popup__card';
-            all.href = `${this.listUrlValue}?q=${encodeURIComponent(properties.address)}`;
-            all.textContent = `${this.cardsLabelValue} (${count}) →`;
-            all.style.flexShrink = '0';
-            content.append(all);
-        }
+        const open = document.createElement('a');
+        open.className = 'map-popup__card';
+        open.href = listUrl;
+        open.textContent = multiple
+            ? `${this.cardsLabelValue} (${count}) →`
+            : `${this.openLabelValue} →`;
+        open.style.flexShrink = '0';
+        open.style.paddingTop = '0.5rem';
+        open.style.borderTop = '1px solid var(--border)';
+        content.append(open);
 
         this.popup?.remove();
 
@@ -257,7 +259,7 @@ export default class extends Controller {
         return element;
     }
 
-    practiceElement(practice, withCard) {
+    practiceElement(practice) {
         const item = document.createElement('div');
         item.className = 'map-popup__practice';
 
@@ -272,14 +274,6 @@ export default class extends Controller {
 
         if (practice.email) {
             item.append(this.contactLink(`mailto:${practice.email}`, practice.email));
-        }
-
-        if (withCard) {
-            const card = document.createElement('a');
-            card.className = 'map-popup__card';
-            card.href = this.cardUrlValue.replace('__ID__', practice.id);
-            card.textContent = `${this.openLabelValue} →`;
-            item.append(card);
         }
 
         return item;

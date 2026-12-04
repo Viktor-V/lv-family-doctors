@@ -44,6 +44,7 @@ map:
     choose_address: Выберите адрес
     exact_location: Точное расположение
     approximate: Примерное расположение
+    loading: Загрузка карты…
     load_error: Не удалось загрузить данные карты.
 
 list:

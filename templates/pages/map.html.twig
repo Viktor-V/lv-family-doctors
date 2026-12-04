@@ -15,6 +15,7 @@
                 class="h-full"
                 role="region"
                 aria-label="{{ 'map.title'|trans }}"
+                aria-busy="true"
                 data-controller="map"
                 data-map-url-value="{{ path('map_data') }}"
                 data-map-worker-url-value="{{ asset('vendor/maplibre-gl/dist/maplibre-gl-worker.mjs.js') }}"
@@ -25,6 +26,12 @@
                 data-map-approximate-label-value="{{ 'map.approximate'|trans }}"
                 data-map-error-value="{{ 'map.load_error'|trans }}"
             ></div>
+
+            <div id="map-loading" class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-muted" aria-hidden="true">
+                <div class="size-12 rounded-full bg-muted-foreground/20 animate-pulse motion-reduce:animate-none"></div>
+                <div class="h-3 w-32 rounded bg-muted-foreground/20 animate-pulse motion-reduce:animate-none"></div>
+                <p class="text-sm text-muted-foreground">{{ 'map.loading'|trans }}</p>
+            </div>
 
             <div class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-border bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
                 <p class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-[#126fc6]"></span>{{ 'map.exact_location'|trans }}</p>

@@ -44,6 +44,7 @@ map:
     choose_address: Izvēlieties adresi
     exact_location: Precīza atrašanās vieta
     approximate: Aptuvena atrašanās vieta
+    loading: Ielādē karti…
     load_error: Neizdevās ielādēt kartes datus.
 
 list:

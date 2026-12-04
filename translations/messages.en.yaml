@@ -44,6 +44,7 @@ map:
     choose_address: Choose an address
     exact_location: Exact location
     approximate: Approximate location
+    loading: Loading map…
     load_error: Failed to load map data.
 
 list:

@@ -21,6 +21,7 @@ export default class extends Controller {
         this.disconnected = false;
         this.userInteracted = false;
         this.autoLocating = false;
+        this.zoomingToPractices = false;
         this.onPopupKeydown = (event) => {
             if (event.key === 'Escape') {
                 this.popup?.remove();
@@ -94,8 +95,13 @@ export default class extends Controller {
         this.geolocate = geolocate;
 
         geolocate.on('geolocate', (event) => {
-            if (this.autoLocating && !this.isInLatvia(event.coords.latitude, event.coords.longitude)) {
+            const inLatvia = this.isInLatvia(event.coords.latitude, event.coords.longitude);
+
+            if (this.autoLocating && !inLatvia) {
                 this.map.easeTo({ center: CENTER, zoom: 7 });
+            } else if (inLatvia) {
+                this.map.once('moveend', () => this.zoomOutToPractices());
+                window.setTimeout(() => this.zoomOutToPractices(), 700);
             }
 
             this.autoLocating = false;
@@ -113,7 +119,10 @@ export default class extends Controller {
             }
         });
 
-        this.map.on('load', () => this.loadPractices());
+        this.map.on('load', () => {
+            this.hideMapLoading();
+            this.loadPractices();
+        });
     }
 
     async maybeLocate() {
@@ -167,6 +176,37 @@ export default class extends Controller {
             && longitude <= 28.5;
     }
 
+    zoomOutToPractices() {
+        if (this.userInteracted || this.zoomingToPractices) {
+            return;
+        }
+
+        if (!this.map.getLayer('practice-points') || !this.map.getLayer('clusters')) {
+            return;
+        }
+
+        if (this.map.queryRenderedFeatures({ layers: ['practice-points', 'clusters'] }).length > 0) {
+            return;
+        }
+
+        const currentZoom = this.map.getZoom();
+
+        if (currentZoom <= this.map.getMinZoom()) {
+            return;
+        }
+
+        this.zoomingToPractices = true;
+        this.map.easeTo({
+            center: this.map.getCenter(),
+            zoom: Math.max(this.map.getMinZoom(), currentZoom - 1),
+            duration: 250,
+        });
+        window.setTimeout(() => {
+            this.zoomingToPractices = false;
+            this.zoomOutToPractices();
+        }, 300);
+    }
+
     disconnect() {
         this.disconnected = true;
         document.removeEventListener('keydown', this.onPopupKeydown);
@@ -176,6 +216,11 @@ export default class extends Controller {
         this.map = null;
         this.popup = null;
         this.maplibre = null;
+    }
+
+    hideMapLoading() {
+        document.getElementById('map-loading')?.setAttribute('hidden', '');
+        this.element.setAttribute('aria-busy', 'false');
     }
 
     async loadPractices() {

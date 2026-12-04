@@ -334,6 +334,10 @@ export default class extends Controller {
         if (this.hasLoadingTarget) {
             this.loadingTarget.hidden = true;
         }
+
+        if (this.hasRegionsTarget) {
+            this.regionsTarget.setAttribute('aria-busy', 'false');
+        }
     }
 
     updateStatus(count) {

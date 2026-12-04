@@ -13,6 +13,7 @@ export default class extends Controller {
         listUrl: String,
         openLabel: String,
         cardsLabel: String,
+        chooseLabel: String,
         approximateLabel: String,
         error: String,
     };
@@ -115,12 +116,25 @@ export default class extends Controller {
             },
         });
 
+        // Invisible larger hit area; nearby addresses are resolved by a chooser popup.
+        this.map.addLayer({
+            id: 'practice-hit',
+            type: 'circle',
+            source: 'practices',
+            filter: ['!', ['has', 'point_count']],
+            paint: {
+                'circle-radius': 18,
+                'circle-color': '#000000',
+                'circle-opacity': 0.01,
+            },
+        });
+
         this.map.on('click', 'clusters', (event) => this.expandCluster(event));
-        this.map.on('click', 'practice-points', (event) => this.showPractices(event.features[0]));
+        this.map.on('click', 'practice-hit', (event) => this.showNearbyPractices(event));
         this.map.on('mouseenter', 'clusters', () => this.setCursor('pointer'));
         this.map.on('mouseleave', 'clusters', () => this.setCursor(''));
-        this.map.on('mouseenter', 'practice-points', () => this.setCursor('pointer'));
-        this.map.on('mouseleave', 'practice-points', () => this.setCursor(''));
+        this.map.on('mouseenter', 'practice-hit', () => this.setCursor('pointer'));
+        this.map.on('mouseleave', 'practice-hit', () => this.setCursor(''));
     }
 
     focusFromQuery(data) {
@@ -145,27 +159,34 @@ export default class extends Controller {
         this.showPractices(feature, false);
     }
 
-    expandCluster(event) {
+    async expandCluster(event) {
         const feature = event.features[0];
         const source = this.map.getSource('practices');
 
-        source.getClusterExpansionZoom(feature.properties.cluster_id, (error, zoom) => {
-            if (error) {
-                return;
-            }
+        if (!source) {
+            return;
+        }
+
+        try {
+            const expansionZoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
+            const targetZoom = Math.min(
+                this.map.getMaxZoom(),
+                Math.max(this.map.getZoom() + 2, expansionZoom),
+            );
 
             this.map.easeTo({
                 center: feature.geometry.coordinates,
-                zoom,
+                zoom: targetZoom,
+                duration: 500,
             });
-        });
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     showPractices(feature, center = true) {
         const properties = feature.properties;
-        const mapElement = this.map.getContainer();
-        const maxWidth = Math.max(160, Math.min(340, mapElement.clientWidth - POPUP_MARGIN * 2));
-        const maxHeight = Math.max(20, Math.floor(mapElement.clientHeight / 2) - 78);
+        const maxHeight = Math.max(20, Math.floor(this.map.getContainer().clientHeight / 2) - 78);
         const content = document.createElement('div');
         content.className = 'map-popup';
         content.style.maxHeight = `${maxHeight}px`;
@@ -212,16 +233,7 @@ export default class extends Controller {
         open.style.borderTop = '1px solid var(--border)';
         content.append(open);
 
-        this.popup?.remove();
-
-        const popup = new Popup({
-            maxWidth: `${maxWidth}px`,
-            className: 'practice-popup',
-            focusAfterOpen: false,
-        })
-            .setLngLat(feature.geometry.coordinates)
-            .setDOMContent(content)
-            .addTo(this.map);
+        this.openPopup(content, feature.geometry.coordinates, '.map-popup__card');
 
         if (center) {
             this.map.easeTo({
@@ -229,6 +241,84 @@ export default class extends Controller {
                 duration: 300,
             });
         }
+    }
+
+    showNearbyPractices(event) {
+        const features = this.uniquePracticeFeatures(event.features);
+
+        if (features.length === 0) {
+            return;
+        }
+
+        if (features.length === 1) {
+            this.showPractices(features[0]);
+
+            return;
+        }
+
+        this.showChooser(features, event.lngLat);
+    }
+
+    showChooser(features, lngLat) {
+        const maxHeight = Math.max(80, Math.floor(this.map.getContainer().clientHeight / 2) - 78);
+        const content = document.createElement('div');
+        content.className = 'map-popup';
+        content.style.maxHeight = `${maxHeight}px`;
+        content.style.display = 'flex';
+        content.style.flexDirection = 'column';
+        content.style.overflow = 'hidden';
+        content.append(this.el('p', 'map-popup__address', this.chooseLabelValue));
+
+        const choices = document.createElement('div');
+        choices.className = 'map-popup__choices';
+        choices.style.minHeight = '0';
+        choices.style.overflowY = 'auto';
+
+        features.forEach((feature) => {
+            const count = feature.properties.practices.length;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'map-popup__choice';
+            button.textContent = count > 1
+                ? `${feature.properties.address} (${count})`
+                : feature.properties.address;
+            button.addEventListener('click', () => this.showPractices(feature));
+            choices.append(button);
+        });
+
+        content.append(choices);
+        this.openPopup(content, lngLat, '.map-popup__choice');
+    }
+
+    uniquePracticeFeatures(features) {
+        const seen = new Set();
+        const unique = [];
+
+        features.forEach((feature) => {
+            const key = `${feature.properties?.address}|${feature.geometry.coordinates.join(',')}`;
+
+            if (seen.has(key)) {
+                return;
+            }
+
+            seen.add(key);
+            unique.push(feature);
+        });
+
+        return unique;
+    }
+
+    openPopup(content, lngLat, focusSelector) {
+        this.popup?.remove();
+
+        const popup = new Popup({
+            maxWidth: `${this.maxPopupWidth()}px`,
+            className: 'practice-popup',
+            focusAfterOpen: false,
+        })
+            .setLngLat(lngLat)
+            .setDOMContent(content)
+            .addTo(this.map);
 
         this.popup = popup;
         document.addEventListener('keydown', this.onPopupKeydown);
@@ -242,13 +332,18 @@ export default class extends Controller {
 
         window.setTimeout(() => {
             const element = popup.getElement();
-            const card = element?.querySelector('.map-popup__card');
+            const target = element?.querySelector(focusSelector);
             const close = element?.querySelector('.maplibregl-popup-close-button');
 
-            (card ?? close)?.focus({ preventScroll: true });
+            (target ?? close)?.focus({ preventScroll: true });
             content.scrollTop = 0;
-            practices.scrollTop = 0;
         }, 0);
+    }
+
+    maxPopupWidth() {
+        const mapElement = this.map.getContainer();
+
+        return Math.max(160, Math.min(340, mapElement.clientWidth - POPUP_MARGIN * 2));
     }
 
     el(tag, className, text) {

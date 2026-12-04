@@ -167,6 +167,33 @@
     color: var(--foreground);
     font-weight: 500;
 }
+.map-popup__choices {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.map-popup__choice {
+    appearance: none;
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.map-popup__choice:hover,
+.map-popup__choice:focus-visible {
+    color: var(--muted-foreground);
+    text-decoration: underline;
+}
 
 .map-error {
     position: absolute;

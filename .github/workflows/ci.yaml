@@ -100,16 +100,16 @@ jobs:
           INI_DIR="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
           echo "zend_extension=xdebug" | sudo tee "$INI_DIR/99-xdebug.ini"
 
-      - name: Run tests with coverage
-        env:
-          XDEBUG_MODE: coverage
-        run: vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text
-
       - name: Build Tailwind CSS
         run: php bin/console tailwind:build --minify
 
       - name: Compile assets
         run: php bin/console asset-map:compile
+
+      - name: Run tests with coverage
+        env:
+          XDEBUG_MODE: coverage
+        run: vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text
 
       - name: Build static site
         env:

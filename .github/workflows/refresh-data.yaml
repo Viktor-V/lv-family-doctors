@@ -115,10 +115,6 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Run tests
-        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
-        run: vendor/bin/phpunit
-
       - name: Build Tailwind CSS
         if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
         run: php bin/console tailwind:build --minify
@@ -126,6 +122,10 @@ jobs:
       - name: Compile assets
         if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
         run: php bin/console asset-map:compile
+
+      - name: Run tests
+        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
+        run: vendor/bin/phpunit
 
       - name: Build static site
         if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'

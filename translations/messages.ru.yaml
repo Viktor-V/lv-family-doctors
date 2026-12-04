@@ -45,7 +45,9 @@ list:
     children: Дети
     reception: Приём врача
     practice_hours: Часы работы практики
-    show_more: Показать ещё
+    show_all: Показать все
+    empty: Ничего не найдено
+    found: Найдено
     show_on_map: Показать на карте
     service_area: Обслуживаемая территория
     show_full: Показать полностью

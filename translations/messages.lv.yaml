@@ -45,7 +45,9 @@ list:
     children: Bērni
     reception: Ārsta pieņemšana
     practice_hours: Prakses darba laiks
-    show_more: Rādīt vairāk
+    show_all: Rādīt visas
+    empty: Nekas nav atrasts
+    found: Atrasti
     show_on_map: Parādīt kartē
     service_area: Apkalpojamā teritorija
     show_full: Rādīt pilnībā

@@ -45,7 +45,9 @@ list:
     children: Children
     reception: Doctor's appointments
     practice_hours: Practice hours
-    show_more: Show more
+    show_all: Show all
+    empty: Nothing found
+    found: Found
     show_on_map: Show on map
     service_area: Service area
     show_full: Show full

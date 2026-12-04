@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['chip', 'region', 'search'];
+    static targets = ['chip', 'region', 'search', 'status'];
 
     connect() {
         this.onHashChange = () => this.revealFromHash();
@@ -80,6 +80,7 @@ export default class extends Controller {
 
     select(region) {
         this.activeRegion = region;
+        this.hideStatus();
 
         this.regionTargets.forEach((section) => {
             section.hidden = section.dataset.region !== region;
@@ -126,6 +127,8 @@ export default class extends Controller {
             chip.setAttribute('aria-pressed', 'false');
         });
 
+        let visible = 0;
+
         this.regionTargets.forEach((section) => {
             let regionVisible = false;
 
@@ -133,10 +136,14 @@ export default class extends Controller {
                 let cityVisible = false;
 
                 city.querySelectorAll('[data-list-card]').forEach((card) => {
-                    const matches = this.normalizeText(card.textContent).includes(term);
+                    const matches = this.normalizeText(this.searchText(card)).includes(term);
 
                     card.hidden = !matches;
                     cityVisible ||= matches;
+
+                    if (matches) {
+                        ++visible;
+                    }
                 });
 
                 city.hidden = !cityVisible;
@@ -151,6 +158,32 @@ export default class extends Controller {
 
             section.hidden = !regionVisible;
         });
+
+        this.updateStatus(visible);
+    }
+
+    updateStatus(count) {
+        if (!this.hasStatusTarget) {
+            return;
+        }
+
+        this.statusTarget.hidden = false;
+        this.statusTarget.textContent = count === 0
+            ? this.statusTarget.dataset.emptyLabel
+            : `${this.statusTarget.dataset.foundLabel}: ${count}`;
+    }
+
+    hideStatus() {
+        if (this.hasStatusTarget) {
+            this.statusTarget.hidden = true;
+            this.statusTarget.textContent = '';
+        }
+    }
+
+    searchText(card) {
+        return [...card.querySelectorAll('[data-search]')]
+            .map((element) => element.textContent)
+            .join(' ');
     }
 
     normalizeText(value) {
@@ -182,15 +215,10 @@ export default class extends Controller {
             return;
         }
 
-        const hiddenCards = city.querySelectorAll('[data-list-card][hidden]');
-        hiddenCards.forEach((card, index) => {
-            if (index < 3) {
-                card.hidden = false;
-            }
+        city.querySelectorAll('[data-list-card][hidden]').forEach((card) => {
+            card.hidden = false;
         });
 
-        if (!city.querySelector('[data-list-card][hidden]')) {
-            event.currentTarget.hidden = true;
-        }
+        event.currentTarget.hidden = true;
     }
 }

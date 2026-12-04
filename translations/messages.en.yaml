@@ -12,6 +12,7 @@ meta:
     list: Doctors
     not_found: Page not found
     doctors: All family doctors
+    og_image_alt: "Family doctors in Latvia — map and searchable list"
 
 site:
     name: Family doctors in Latvia

@@ -261,9 +261,6 @@ final class BuildStaticCommand extends Command
     }
 
     /**
-     * @return array<string, string>
-     */
-    /**
      * @param array<string, mixed> $params
      *
      * @return array<string, string>

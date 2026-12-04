@@ -12,6 +12,7 @@ meta:
     list: Ģimenes ārsti
     not_found: Lapa nav atrasta
     doctors: Visi ģimenes ārsti
+    og_image_alt: "Ģimenes ārsti Latvijā — karte un meklējams saraksts"
 
 site:
     name: Ģimenes ārsti Latvijā

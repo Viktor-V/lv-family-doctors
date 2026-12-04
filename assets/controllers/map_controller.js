@@ -22,7 +22,6 @@ export default class extends Controller {
         this.disconnected = false;
         this.userInteracted = false;
         this.autoLocating = false;
-        this.zoomingToPractices = false;
         this.idleHandle = null;
         this.startTimeout = null;
         this.onPopupKeydown = (event) => {
@@ -63,9 +62,9 @@ export default class extends Controller {
         };
 
         if ('requestIdleCallback' in window) {
-            this.idleHandle = window.requestIdleCallback(start, { timeout: 1000 });
+            this.idleHandle = window.requestIdleCallback(start, { timeout: 300 });
         } else {
-            this.startTimeout = window.setTimeout(start, 100);
+            this.startTimeout = window.setTimeout(start, 50);
         }
     }
 
@@ -90,6 +89,7 @@ export default class extends Controller {
             zoom: 7,
             minZoom: 6,
             maxZoom: 14,
+            pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
             attributionControl: false,
             renderWorldCopies: false,
             dragRotate: false,
@@ -124,8 +124,15 @@ export default class extends Controller {
             if (this.autoLocating && !inLatvia) {
                 this.map.easeTo({ center: CENTER, zoom: 7 });
             } else if (inLatvia) {
-                this.map.once('moveend', () => this.zoomOutToPractices());
-                window.setTimeout(() => this.zoomOutToPractices(), 700);
+                window.setTimeout(() => this.zoomOutToPractices(), 600);
+            }
+
+            if (this.autoLocating) {
+                try {
+                    sessionStorage.setItem('map-geolocation-centered', '1');
+                } catch {
+                    // Ignore unavailable session storage.
+                }
             }
 
             this.autoLocating = false;
@@ -170,6 +177,16 @@ export default class extends Controller {
             return;
         }
 
+        if (permission === 'granted') {
+            try {
+                if (sessionStorage.getItem('map-geolocation-centered')) {
+                    return;
+                }
+            } catch {
+                // Ignore unavailable session storage.
+            }
+        }
+
         if (permission === 'prompt') {
             try {
                 if (sessionStorage.getItem('map-geolocation-prompted')) {
@@ -201,7 +218,7 @@ export default class extends Controller {
     }
 
     zoomOutToPractices() {
-        if (this.userInteracted || this.zoomingToPractices) {
+        if (this.userInteracted) {
             return;
         }
 
@@ -213,22 +230,15 @@ export default class extends Controller {
             return;
         }
 
-        const currentZoom = this.map.getZoom();
-
-        if (currentZoom <= this.map.getMinZoom()) {
+        if (this.map.getZoom() <= 7) {
             return;
         }
 
-        this.zoomingToPractices = true;
         this.map.easeTo({
             center: this.map.getCenter(),
-            zoom: Math.max(this.map.getMinZoom(), currentZoom - 1),
-            duration: 250,
+            zoom: 7,
+            duration: 600,
         });
-        window.setTimeout(() => {
-            this.zoomingToPractices = false;
-            this.zoomOutToPractices();
-        }, 300);
     }
 
     disconnect() {

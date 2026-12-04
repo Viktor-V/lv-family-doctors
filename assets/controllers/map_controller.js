@@ -24,6 +24,32 @@ export default class extends Controller {
                 this.popup?.remove();
             }
         };
+        this.onAttributionClick = (event) => {
+            const button = event.target.closest('.maplibregl-ctrl-attrib-button');
+
+            if (!button) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const attribution = button.closest('.maplibregl-ctrl-attrib');
+
+            if (!attribution) {
+                return;
+            }
+
+            const open = !attribution.classList.contains('is-open');
+            attribution.classList.toggle('is-open', open);
+
+            if (open) {
+                attribution.setAttribute('open', '');
+            } else {
+                attribution.removeAttribute('open');
+            }
+        };
+        this.element.addEventListener('click', this.onAttributionClick, true);
 
         const maplibre = await import('maplibre-gl');
 
@@ -44,14 +70,19 @@ export default class extends Controller {
             attributionControl: false,
         });
 
-        this.map.addControl(new maplibre.AttributionControl({ compact: true }), 'bottom-left');
         this.map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
+
+        this.map.addControl(new maplibre.AttributionControl({ compact: true }), 'bottom-right');
+        const attribution = this.map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+        attribution?.removeAttribute('open');
+        attribution?.classList.remove('maplibregl-compact-show');
         this.map.on('load', () => this.loadPractices());
     }
 
     disconnect() {
         this.disconnected = true;
         document.removeEventListener('keydown', this.onPopupKeydown);
+        this.element.removeEventListener('click', this.onAttributionClick, true);
         this.popup?.remove();
         this.map?.remove();
         this.map = null;

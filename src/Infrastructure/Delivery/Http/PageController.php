@@ -18,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class PageController extends AbstractController
 {
     #[Route(
-        path: ['lv' => '/', 'ru' => '/ru', 'en' => '/en'],
+        path: ['lv' => '/', 'ru' => '/ru/', 'en' => '/en/'],
         name: 'map',
         methods: ['GET'],
     )]
@@ -34,7 +34,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(
-        path: ['lv' => '/about', 'ru' => '/ru/about', 'en' => '/en/about'],
+        path: ['lv' => '/about/', 'ru' => '/ru/about/', 'en' => '/en/about/'],
         name: 'about',
         methods: ['GET'],
     )]
@@ -44,7 +44,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(
-        path: ['lv' => '/list', 'ru' => '/ru/list', 'en' => '/en/list'],
+        path: ['lv' => '/list/', 'ru' => '/ru/list/', 'en' => '/en/list/'],
         name: 'list',
         methods: ['GET'],
     )]
@@ -62,7 +62,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(
-        path: ['lv' => '/arsts/{id}', 'ru' => '/ru/arsts/{id}', 'en' => '/en/doctor/{id}'],
+        path: ['lv' => '/arsts/{id}/', 'ru' => '/ru/arsts/{id}/', 'en' => '/en/doctor/{id}/'],
         name: 'practice',
         requirements: ['id' => '\d+'],
         methods: ['GET'],
@@ -79,7 +79,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(
-        path: ['lv' => '/doctors', 'ru' => '/ru/doctors', 'en' => '/en/doctors'],
+        path: ['lv' => '/doctors/', 'ru' => '/ru/doctors/', 'en' => '/en/doctors/'],
         name: 'doctors',
         methods: ['GET'],
     )]

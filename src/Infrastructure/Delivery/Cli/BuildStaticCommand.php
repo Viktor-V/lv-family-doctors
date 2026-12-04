@@ -96,7 +96,7 @@ final class BuildStaticCommand extends Command
         return [
             'output' => $output,
             'baseUrl' => rtrim($baseUrl, '/'),
-            'host' => $this->optionString($input, 'host', 'localhost'),
+            'host' => strtolower($this->optionString($input, 'host', 'localhost')),
             'scheme' => $this->optionString($input, 'scheme', 'https'),
         ];
     }

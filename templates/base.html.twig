@@ -7,6 +7,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% block head_links %}{% endblock %}
         <title>{% block title %}Welcome!{% endblock %}</title>
         <meta name="description" content="{% block meta_description %}{{ 'meta.description'|trans }}{% endblock %}">
         <link rel="canonical" href="{% block canonical %}{{ seoCanonical }}{% endblock %}">

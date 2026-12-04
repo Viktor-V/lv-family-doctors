@@ -2,6 +2,11 @@
 
 {% block title %}{{ 'meta.map'|trans }} | {{ 'site.name'|trans }}{% endblock %}
 
+{% block head_links %}
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+    <link rel="stylesheet" href="{{ asset('vendor/maplibre-gl/dist/maplibre-gl.min.css') }}">
+{% endblock %}
+
 {% block body %}
     <main class="h-[calc(100dvh-3.5rem)] p-3">
         <div class="relative h-full overflow-hidden rounded-xl border border-border">

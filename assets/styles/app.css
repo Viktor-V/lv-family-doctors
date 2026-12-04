@@ -167,6 +167,11 @@
     color: var(--foreground);
     font-weight: 500;
 }
+.maplibregl-ctrl-bottom-left {
+    bottom: 5.5rem;
+    left: 0.75rem;
+}
+
 .map-popup__choices {
     display: flex;
     flex-direction: column;

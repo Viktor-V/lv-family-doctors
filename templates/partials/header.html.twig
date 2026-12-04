@@ -9,6 +9,7 @@
         <nav class="flex items-center gap-1" aria-label="{{ 'nav.primary'|trans }}">
             <a
                 href="{{ path('map') }}"
+                aria-label="{{ 'nav.map'|trans }}"
                 class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'map' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                 {% if route starts with 'map' %}aria-current="page"{% endif %}
             >
@@ -22,6 +23,7 @@
 
             <a
                 href="{{ path('list') }}"
+                aria-label="{{ 'nav.list'|trans }}"
                 class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ listActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                 {% if listActive %}aria-current="page"{% endif %}
             >
@@ -40,6 +42,7 @@
         <div class="flex items-center gap-1">
             <a
                 href="{{ path('about') }}"
+                aria-label="{{ 'nav.about'|trans }}"
                 class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'about' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                 {% if route starts with 'about' %}aria-current="page"{% endif %}
             >

@@ -1,6 +1,4 @@
 import { Controller } from '@hotwired/stimulus';
-import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.min.css';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const CENTER = [24.1052, 56.9496];
@@ -18,35 +16,47 @@ export default class extends Controller {
         error: String,
     };
 
-    connect() {
+    async connect() {
         this.popup = null;
+        this.disconnected = false;
         this.onPopupKeydown = (event) => {
             if (event.key === 'Escape') {
                 this.popup?.remove();
             }
         };
 
-        setWorkerUrl(this.workerUrlValue);
+        const maplibre = await import('maplibre-gl');
 
-        this.map = new MapLibreMap({
+        if (this.disconnected) {
+            return;
+        }
+
+        this.maplibre = maplibre;
+        maplibre.setWorkerUrl(this.workerUrlValue);
+
+        this.map = new maplibre.Map({
             container: this.element,
             style: STYLE_URL,
             center: CENTER,
             zoom: 7,
             minZoom: 6,
             maxZoom: 14,
+            attributionControl: false,
         });
 
-        this.map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+        this.map.addControl(new maplibre.AttributionControl({ compact: true }), 'bottom-left');
+        this.map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
         this.map.on('load', () => this.loadPractices());
     }
 
     disconnect() {
+        this.disconnected = true;
         document.removeEventListener('keydown', this.onPopupKeydown);
         this.popup?.remove();
         this.map?.remove();
         this.map = null;
         this.popup = null;
+        this.maplibre = null;
     }
 
     async loadPractices() {
@@ -311,7 +321,7 @@ export default class extends Controller {
     openPopup(content, lngLat, focusSelector) {
         this.popup?.remove();
 
-        const popup = new Popup({
+        const popup = new this.maplibre.Popup({
             maxWidth: `${this.maxPopupWidth()}px`,
             className: 'practice-popup',
             focusAfterOpen: false,

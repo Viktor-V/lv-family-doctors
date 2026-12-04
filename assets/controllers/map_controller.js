@@ -201,7 +201,7 @@ export default class extends Controller {
         const popup = new Popup({
             maxWidth: `${maxWidth}px`,
             className: 'practice-popup',
-            focusAfterOpen: true,
+            focusAfterOpen: false,
         })
             .setLngLat(feature.geometry.coordinates)
             .setDOMContent(content)
@@ -229,7 +229,8 @@ export default class extends Controller {
             const card = element?.querySelector('.map-popup__card');
             const close = element?.querySelector('.maplibregl-popup-close-button');
 
-            (card ?? close)?.focus();
+            (card ?? close)?.focus({ preventScroll: true });
+            content.scrollTop = 0;
         }, 0);
     }
 

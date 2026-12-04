@@ -380,6 +380,7 @@ export default class extends Controller {
                 const card = this.regionsTarget.querySelector(`[data-practice-id="${id}"]`);
 
                 if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     card.classList.add('practice-highlight');
                     window.setTimeout(() => card.classList.remove('practice-highlight'), 2200);
                 }

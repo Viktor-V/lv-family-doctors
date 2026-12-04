@@ -170,29 +170,43 @@ export default class extends Controller {
         const content = document.createElement('div');
         content.className = 'map-popup';
         content.style.maxHeight = `${maxHeight}px`;
-        content.style.overflowY = 'auto';
+        content.style.display = 'flex';
+        content.style.flexDirection = 'column';
+        content.style.overflow = 'hidden';
+
+        const practices = document.createElement('div');
+        practices.className = 'map-popup__practices';
+        practices.style.flex = '1 1 auto';
+        practices.style.minHeight = '0';
+        practices.style.overflowY = 'auto';
 
         const address = document.createElement('p');
         address.className = 'map-popup__address';
         address.textContent = properties.address;
+        address.style.flexShrink = '0';
         content.append(address);
 
         if (properties.approximate) {
-            content.append(this.el('p', 'map-popup__approximate', this.approximateLabelValue));
+            const approximate = this.el('p', 'map-popup__approximate', this.approximateLabelValue);
+            approximate.style.flexShrink = '0';
+            content.append(approximate);
         }
 
         const count = properties.practices.length;
         const multiple = count > 1;
 
         properties.practices.slice(0, 3).forEach((practice) => {
-            content.append(this.practiceElement(practice, count === 1));
+            practices.append(this.practiceElement(practice, count === 1));
         });
+
+        content.append(practices);
 
         if (multiple) {
             const all = document.createElement('a');
             all.className = 'map-popup__card';
             all.href = `${this.listUrlValue}?q=${encodeURIComponent(properties.address)}`;
             all.textContent = `${this.cardsLabelValue} (${count}) →`;
+            all.style.flexShrink = '0';
             content.append(all);
         }
 
@@ -231,6 +245,7 @@ export default class extends Controller {
 
             (card ?? close)?.focus({ preventScroll: true });
             content.scrollTop = 0;
+            practices.scrollTop = 0;
         }, 0);
     }
 

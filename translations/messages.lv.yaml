@@ -58,6 +58,8 @@ list:
     found: Atrasti
     load_error: Neizdevās ielādēt sarakstu.
     noscript: Ieslēdziet JavaScript, lai skatītu sarakstu.
+    loading: Ielādē sarakstu…
+    show_all_results: Rādīt visus rezultātus
     show_on_map: Parādīt kartē
     service_area: Apkalpojamā teritorija
     show_full: Rādīt pilnībā

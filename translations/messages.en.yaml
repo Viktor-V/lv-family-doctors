@@ -58,6 +58,8 @@ list:
     found: Found
     load_error: Failed to load the list.
     noscript: Enable JavaScript to view the list.
+    loading: Loading the list…
+    show_all_results: Show all results
     show_on_map: Show on map
     service_area: Service area
     show_full: Show full

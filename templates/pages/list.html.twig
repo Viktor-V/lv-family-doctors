@@ -9,6 +9,7 @@
         data-controller="list"
         data-list-data-url-value="{{ path('list_data') }}"
         data-list-map-url-value="{{ path('map', {_locale: app.request.locale, doctor: '__ID__'}) }}"
+        data-list-max-results-value="100"
     >
         <svg class="hidden" aria-hidden="true">
             <symbol id="icon-pin" viewBox="0 0 24 24">
@@ -86,6 +87,7 @@
             hideFull: 'list.hide_full'|trans,
             showOnMap: 'list.show_on_map'|trans,
             showAll: 'list.show_all'|trans,
+            showAllResults: 'list.show_all_results'|trans,
             practices: 'list.practices'|trans,
             empty: 'list.empty'|trans,
             found: 'list.found'|trans,
@@ -113,6 +115,8 @@
             },
         } %}
         <script type="application/json" data-list-labels>{{ labels|json_encode|raw }}</script>
+
+        <p class="mt-3 text-sm text-muted-foreground" data-list-target="loading">{{ 'list.loading'|trans }}</p>
 
         <div data-list-target="regions"></div>
 

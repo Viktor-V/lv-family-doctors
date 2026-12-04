@@ -1,10 +1,11 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['chip', 'search', 'status', 'regions'];
+    static targets = ['chip', 'search', 'status', 'loading', 'regions'];
     static values = {
         dataUrl: String,
         mapUrl: String,
+        maxResults: Number,
     };
 
     connect() {
@@ -37,9 +38,11 @@ export default class extends Controller {
             }
 
             this.listData = await response.json();
+            this.hideLoading();
             this.start();
         } catch (error) {
             console.error(error);
+            this.hideLoading();
             this.regionsTarget.textContent = this.labels.loadError;
             this.regionsTarget.className = 'mt-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground';
         }
@@ -184,7 +187,11 @@ export default class extends Controller {
     }
 
     search() {
-        if (!this.listData) {
+        this.renderSearch(false);
+    }
+
+    renderSearch(showAll) {
+        if (!this.listData || !this.hasSearchTarget) {
             return;
         }
 
@@ -201,8 +208,9 @@ export default class extends Controller {
         }
 
         this.clearChips();
-        const fragment = document.createDocumentFragment();
-        let count = 0;
+
+        const matchingRegions = [];
+        let total = 0;
 
         this.listData.regions.forEach((region) => {
             const groups = [];
@@ -212,22 +220,76 @@ export default class extends Controller {
 
                 if (practices.length > 0) {
                     groups.push({ ...group, practices });
-                    count += practices.length;
+                    total += practices.length;
                 }
             });
 
             if (groups.length > 0) {
-                fragment.append(this.regionElement(
-                    region,
-                    groups,
-                    new Set(groups.map((_, index) => index)),
-                    true,
-                ));
+                matchingRegions.push({ ...region, groups });
             }
         });
 
+        const limit = this.maxResultsValue || 100;
+        const visibleRegions = showAll ? matchingRegions : this.limitGroups(matchingRegions, limit);
+        const fragment = document.createDocumentFragment();
+
+        visibleRegions.forEach((region) => {
+            const groups = region.groups;
+
+            fragment.append(this.regionElement(
+                region,
+                groups,
+                new Set(groups.map((_, index) => index)),
+                true,
+            ));
+        });
+
         this.regionsTarget.replaceChildren(fragment);
-        this.updateStatus(count);
+
+        if (!showAll && total > limit) {
+            const button = this.el(
+                'button',
+                'mt-4 inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                `${this.labels.showAllResults} (${total})`,
+            );
+            button.type = 'button';
+            button.addEventListener('click', () => this.renderSearch(true));
+            this.regionsTarget.append(button);
+        }
+
+        this.updateStatus(total);
+    }
+
+    limitGroups(regions, limit) {
+        let remaining = limit;
+        const limited = [];
+
+        for (const region of regions) {
+            const groups = [];
+
+            for (const group of region.groups) {
+                if (remaining <= 0) {
+                    break;
+                }
+
+                const practices = group.practices.slice(0, remaining);
+                remaining -= practices.length;
+
+                if (practices.length > 0) {
+                    groups.push({ ...group, practices });
+                }
+            }
+
+            if (groups.length > 0) {
+                limited.push({ ...region, groups });
+            }
+
+            if (remaining <= 0) {
+                break;
+            }
+        }
+
+        return limited;
     }
 
     matches(practice, term) {
@@ -265,6 +327,12 @@ export default class extends Controller {
             chip.classList.add('text-muted-foreground');
             chip.setAttribute('aria-pressed', 'false');
         });
+    }
+
+    hideLoading() {
+        if (this.hasLoadingTarget) {
+            this.loadingTarget.hidden = true;
+        }
     }
 
     updateStatus(count) {

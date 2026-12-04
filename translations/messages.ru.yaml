@@ -58,6 +58,8 @@ list:
     found: Найдено
     load_error: Не удалось загрузить список.
     noscript: Включите JavaScript, чтобы просмотреть список.
+    loading: Загрузка списка…
+    show_all_results: Показать все результаты
     show_on_map: Показать на карте
     service_area: Обслуживаемая территория
     show_full: Показать полностью

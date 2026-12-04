@@ -1,7 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Deploys are started manually from the Actions tab.
+  # Deploy after a successful CI run on main, and allow manual deploys.
+  # The job below only checks out the tested SHA for a successful main run.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -10,17 +14,24 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: |
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       pages: read
 
+    env:
+      SITE_HOST: ${{ vars.SITE_HOST || format('{0}.github.io', github.repository_owner) }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || format('/{0}', github.event.repository.name) }}
+      SITE_CNAME: ${{ vars.SITE_CNAME }}
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
       - name: Set up PHP
@@ -54,10 +65,11 @@ jobs:
         run: php bin/console asset-map:compile
 
       - name: Build static site
-        env:
-          PAGES_HOST: ${{ github.repository_owner }}.github.io
-          PAGES_BASE_URL: /${{ github.event.repository.name }}
-        run: php bin/console app:build dist --host="$PAGES_HOST" --base-url="$PAGES_BASE_URL"
+        run: php bin/console app:build dist --host="$SITE_HOST" --base-url="$SITE_BASE_URL"
+
+      - name: Add custom domain
+        if: vars.SITE_CNAME != ''
+        run: printf '%s\n' "$SITE_CNAME" > dist/CNAME
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6

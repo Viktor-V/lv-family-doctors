@@ -1,0 +1,162 @@
+name: Refresh doctor data
+
+on:
+  # No schedule on purpose: GitHub disables scheduled workflows after 60 days
+  # without repository activity. An external cron calls this workflow instead.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Re-import files even if their hash is already known
+        type: boolean
+        default: false
+      dry_run:
+        description: Build but do not commit or deploy
+        type: boolean
+        default: false
+      deploy_only:
+        description: Build and deploy the current main without importing data
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    env:
+      SITE_HOST: ${{ vars.SITE_HOST || format('{0}.github.io', github.repository_owner) }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || format('/{0}', github.event.repository.name) }}
+      SITE_CNAME: ${{ vars.SITE_CNAME }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.6'
+          extensions: bcmath, dom, intl, mbstring, zip
+          coverage: none
+          tools: composer:v2
+          ini-values: memory_limit=512M
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Download import files (force)
+        if: inputs.deploy_only != true && inputs.force == true
+        run: php bin/console app:import:download --force
+
+      - name: Download import files
+        if: inputs.deploy_only != true && inputs.force != true
+        run: php bin/console app:import:download
+
+      - name: Parse import files
+        if: inputs.deploy_only != true
+        run: php bin/console app:import:parse
+
+      - name: Set VZD cache month
+        if: inputs.deploy_only != true
+        id: vzd-month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore VZD cache
+        if: inputs.deploy_only != true
+        id: vzd-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: var/geocode
+          key: vzd-${{ runner.os }}-${{ steps.vzd-month.outputs.month }}
+          restore-keys: |
+            vzd-${{ runner.os }}-
+
+      - name: Geocode addresses with cached VZD data
+        if: inputs.deploy_only != true && steps.vzd-cache.outputs.cache-hit == 'true'
+        run: php bin/console app:geocode
+
+      - name: Geocode addresses with fresh VZD data
+        if: inputs.deploy_only != true && steps.vzd-cache.outputs.cache-hit != 'true'
+        run: php bin/console app:geocode --refresh
+
+      - name: Check for data changes
+        if: inputs.deploy_only != true
+        id: changes
+        run: |
+          if git diff --quiet -- data/app.sqlite; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run tests
+        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
+        run: vendor/bin/phpunit
+
+      - name: Build Tailwind CSS
+        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
+        run: php bin/console tailwind:build --minify
+
+      - name: Compile assets
+        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
+        run: php bin/console asset-map:compile
+
+      - name: Build static site
+        if: inputs.deploy_only == true || steps.changes.outputs.changed == 'true'
+        run: php bin/console app:build dist --host="$SITE_HOST" --base-url="$SITE_BASE_URL"
+
+      - name: Add custom domain
+        if: vars.SITE_CNAME != '' && (inputs.deploy_only == true || steps.changes.outputs.changed == 'true')
+        run: printf '%s\n' "$SITE_CNAME" > dist/CNAME
+
+      - name: Configure Pages
+        if: inputs.dry_run != true && (inputs.deploy_only == true || steps.changes.outputs.changed == 'true')
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - name: Upload Pages artifact
+        if: inputs.dry_run != true && (inputs.deploy_only == true || steps.changes.outputs.changed == 'true')
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: dist
+
+      - name: Commit data
+        if: inputs.deploy_only != true && inputs.dry_run != true && steps.changes.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Viktor Vipolzov"
+          git config user.email "viktor.vipolzov@gmail.com"
+          git add data/app.sqlite
+          git commit -m "Refresh doctor data"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: inputs.dry_run != true && (inputs.deploy_only == true || steps.changes.outputs.changed == 'true')
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

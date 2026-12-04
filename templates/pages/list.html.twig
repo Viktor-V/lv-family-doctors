@@ -10,6 +10,7 @@
         data-list-data-url-value="{{ path('list_data') }}"
         data-list-map-url-value="{{ path('map', {_locale: app.request.locale, doctor: '__ID__'}) }}"
         data-list-max-results-value="100"
+        data-list-locale-value="{{ app.request.locale }}"
     >
         <svg class="hidden" aria-hidden="true">
             <symbol id="icon-pin" viewBox="0 0 24 24">
@@ -73,13 +74,14 @@
             class="mt-3 hidden text-sm text-muted-foreground"
             data-list-target="status"
             data-empty-label="{{ 'list.empty'|trans }}"
-            data-found-label="{{ 'list.found'|trans }}"
             aria-live="polite"
         ></p>
 
         {% set labels = {
             patients: 'list.patients'|trans,
+            patientsOne: 'list.patients_one'|trans,
             children: 'list.children'|trans,
+            childrenOne: 'list.children_one'|trans,
             practiceHours: 'list.practice_hours'|trans,
             reception: 'list.reception'|trans,
             serviceArea: 'list.service_area'|trans,
@@ -88,9 +90,19 @@
             showOnMap: 'list.show_on_map'|trans,
             showAll: 'list.show_all'|trans,
             showAllResults: 'list.show_all_results'|trans,
-            practices: 'list.practices'|trans,
+            practices: {
+                one: 'list.practices_one'|trans,
+                few: 'list.practices_few'|trans,
+                many: 'list.practices_many'|trans,
+                other: 'list.practices_other'|trans,
+            },
             empty: 'list.empty'|trans,
-            found: 'list.found'|trans,
+            found: {
+                one: 'list.found_one'|trans,
+                few: 'list.found_few'|trans,
+                many: 'list.found_many'|trans,
+                other: 'list.found_other'|trans,
+            },
             loadError: 'list.load_error'|trans,
             specialties: {
                 family: 'specialty.family'|trans,

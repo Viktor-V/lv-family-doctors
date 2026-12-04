@@ -54,13 +54,23 @@ list:
     regions: Регионы
     all: Все
     practices: практики
+    practices_one: практика
+    practices_few: практики
+    practices_many: практик
+    practices_other: практики
     patients: Пациенты
+    patients_one: Пациент
     children: Дети
+    children_one: Ребёнок
     reception: Приём врача
     practice_hours: Часы работы практики
     show_all: Показать все
     empty: Ничего не найдено
     found: Найдено
+    found_one: Найдено
+    found_few: Найдено
+    found_many: Найдено
+    found_other: Найдено
     load_error: Не удалось загрузить список.
     noscript: Включите JavaScript, чтобы просмотреть список.
     loading: Загрузка списка…

@@ -54,13 +54,23 @@ list:
     regions: Regions
     all: All
     practices: practices
+    practices_one: practice
+    practices_few: practices
+    practices_many: practices
+    practices_other: practices
     patients: Patients
+    patients_one: Patient
     children: Children
+    children_one: Child
     reception: Doctor's appointments
     practice_hours: Practice hours
     show_all: Show all
     empty: Nothing found
     found: Found
+    found_one: Found
+    found_few: Found
+    found_many: Found
+    found_other: Found
     load_error: Failed to load the list.
     noscript: Enable JavaScript to view the list.
     loading: Loading the list…

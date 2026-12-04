@@ -54,13 +54,23 @@ list:
     regions: Reģioni
     all: Visi
     practices: prakses
+    practices_one: prakse
+    practices_few: prakses
+    practices_many: prakses
+    practices_other: prakses
     patients: Pacienti
+    patients_one: Pacients
     children: Bērni
+    children_one: Bērns
     reception: Ārsta pieņemšana
     practice_hours: Prakses darba laiks
     show_all: Rādīt visas
     empty: Nekas nav atrasts
     found: Atrasti
+    found_one: Atrasts
+    found_few: Atrasti
+    found_many: Atrasti
+    found_other: Atrasti
     load_error: Neizdevās ielādēt sarakstu.
     noscript: Ieslēdziet JavaScript, lai skatītu sarakstu.
     loading: Ielādē sarakstu…

@@ -6,6 +6,7 @@ export default class extends Controller {
         dataUrl: String,
         mapUrl: String,
         maxResults: Number,
+        locale: String,
     };
 
     connect() {
@@ -120,7 +121,7 @@ export default class extends Controller {
         const count = searchMode
             ? groups.reduce((total, group) => total + group.practices.length, 0)
             : region.count;
-        header.append(this.el('span', 'text-xs text-muted-foreground', `${count} ${this.labels.practices}`));
+        header.append(this.el('span', 'text-xs text-muted-foreground', this.formatPractices(count)));
         section.append(header);
 
         groups.forEach((group, index) => {
@@ -144,7 +145,7 @@ export default class extends Controller {
         }
 
         header.append(title);
-        header.append(this.el('span', 'shrink-0 text-xs text-muted-foreground', `${group.practices.length} ${this.labels.practices}`));
+        header.append(this.el('span', 'shrink-0 text-xs text-muted-foreground', this.formatPractices(group.practices.length)));
         section.append(header);
 
         const cards = this.el('div', 'mt-2 space-y-3');
@@ -343,7 +344,33 @@ export default class extends Controller {
         this.statusTarget.hidden = false;
         this.statusTarget.textContent = count === 0
             ? this.statusTarget.dataset.emptyLabel
-            : `${this.statusTarget.dataset.foundLabel}: ${count}`;
+            : `${this.formatWord(this.labels.found, count)}: ${count}`;
+    }
+
+    pluralCategory(count) {
+        try {
+            return new Intl.PluralRules(this.localeValue || document.documentElement.lang || 'en').select(count);
+        } catch {
+            return count === 1 ? 'one' : 'other';
+        }
+    }
+
+    formatWord(forms, count) {
+        if (typeof forms === 'string') {
+            return forms;
+        }
+
+        if (!forms) {
+            return '';
+        }
+
+        const category = this.pluralCategory(count);
+
+        return forms[category] ?? forms.other ?? '';
+    }
+
+    formatPractices(count) {
+        return `${count} ${this.formatWord(this.labels.practices, count)}`;
     }
 
     hideStatus() {
@@ -455,14 +482,20 @@ export default class extends Controller {
         }
 
         if (practice.patientsTotal !== null) {
+            const patientsLabel = practice.patientsTotal === 1
+                ? this.labels.patientsOne ?? this.labels.patients
+                : this.labels.patients;
             const patients = this.el('p', 'mt-2 flex items-center gap-1.5 text-sm text-muted-foreground');
             patients.append(this.icon('users', 'size-4'));
-            patients.append(document.createTextNode(`${this.labels.patients}: `));
+            patients.append(document.createTextNode(`${patientsLabel}: `));
             patients.append(this.el('span', 'font-medium text-foreground', this.formatNumber(practice.patientsTotal)));
 
             if (practice.patientsChildren > 0) {
+                const childrenLabel = practice.patientsChildren === 1
+                    ? this.labels.childrenOne ?? this.labels.children
+                    : this.labels.children;
                 patients.append(document.createTextNode(' · '));
-                patients.append(document.createTextNode(`${this.labels.children}: `));
+                patients.append(document.createTextNode(`${childrenLabel}: `));
                 patients.append(this.el('span', 'font-medium text-foreground', this.formatNumber(practice.patientsChildren)));
             }
 

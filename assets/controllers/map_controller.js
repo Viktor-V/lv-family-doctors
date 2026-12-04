@@ -1,3 +1,4 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
@@ -16,12 +17,14 @@ export default class extends Controller {
         error: String,
     };
 
-    async connect() {
+    connect() {
         this.popup = null;
         this.disconnected = false;
         this.userInteracted = false;
         this.autoLocating = false;
         this.zoomingToPractices = false;
+        this.idleHandle = null;
+        this.startTimeout = null;
         this.onPopupKeydown = (event) => {
             if (event.key === 'Escape') {
                 this.popup?.remove();
@@ -54,6 +57,23 @@ export default class extends Controller {
         };
         this.element.addEventListener('click', this.onAttributionClick, true);
 
+        const start = () => {
+            this.startTimeout = null;
+            this.initializeMap();
+        };
+
+        if ('requestIdleCallback' in window) {
+            this.idleHandle = window.requestIdleCallback(start, { timeout: 1000 });
+        } else {
+            this.startTimeout = window.setTimeout(start, 100);
+        }
+    }
+
+    async initializeMap() {
+        if (this.disconnected) {
+            return;
+        }
+
         const maplibre = await import('maplibre-gl');
 
         if (this.disconnected) {
@@ -71,6 +91,10 @@ export default class extends Controller {
             minZoom: 6,
             maxZoom: 14,
             attributionControl: false,
+            renderWorldCopies: false,
+            dragRotate: false,
+            touchPitch: false,
+            pitchWithRotate: false,
         });
 
         this.map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
@@ -209,6 +233,17 @@ export default class extends Controller {
 
     disconnect() {
         this.disconnected = true;
+
+        if (this.idleHandle !== null) {
+            window.cancelIdleCallback?.(this.idleHandle);
+            this.idleHandle = null;
+        }
+
+        if (this.startTimeout !== null) {
+            window.clearTimeout(this.startTimeout);
+            this.startTimeout = null;
+        }
+
         document.removeEventListener('keydown', this.onPopupKeydown);
         this.element.removeEventListener('click', this.onAttributionClick, true);
         this.popup?.remove();

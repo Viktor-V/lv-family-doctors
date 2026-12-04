@@ -167,6 +167,10 @@
     color: var(--foreground);
     font-weight: 500;
 }
+.maplibregl-ctrl-bottom-right {
+    z-index: 11;
+}
+
 .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner {
     display: none;
 }

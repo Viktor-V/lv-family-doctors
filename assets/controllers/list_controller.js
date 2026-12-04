@@ -139,7 +139,7 @@ export default class extends Controller {
         title.append(document.createTextNode(group.title));
 
         if (group.subtitle) {
-            const subtitle = this.el('span', 'font-normal opacity-70', ` · ${group.subtitle}`);
+            const subtitle = this.el('span', 'font-normal', ` · ${group.subtitle}`);
             title.append(subtitle);
         }
 

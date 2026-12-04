@@ -63,7 +63,7 @@
                         aria-pressed="{{ loop.first ? 'true' : 'false' }}"
                         class="rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors {{ loop.first ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
                     >
-                        {{ ('region.' ~ region.region.value)|trans }} <span class="opacity-70">{{ region.count }}</span>
+                        {{ ('region.' ~ region.region.value)|trans }} <span>{{ region.count }}</span>
                     </button>
                 {% endfor %}
             </div>

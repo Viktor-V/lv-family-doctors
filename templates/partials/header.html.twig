@@ -1,5 +1,7 @@
 {% set route = app.request.attributes.get('_route') %}
-{% set baseRoute = route starts with 'map' ? 'map' : (route starts with 'about' ? 'about' : (route starts with 'list' ? 'list' : 'map')) %}
+{% set listActive = route starts with 'list' or route starts with 'practice' or route starts with 'doctors' %}
+{% set languageRoute = route starts with 'practice' ? 'practice' : (route starts with 'doctors' ? 'doctors' : (route starts with 'map' ? 'map' : (route starts with 'about' ? 'about' : 'list'))) %}
+{% set languageParams = route starts with 'practice' ? {id: app.request.attributes.get('id')} : {} %}
 {% set currentLocale = app.request.locale %}
 
 <header class="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
@@ -20,8 +22,8 @@
 
             <a
                 href="{{ path('list') }}"
-                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ route starts with 'list' ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
-                {% if route starts with 'list' %}aria-current="page"{% endif %}
+                class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {{ listActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}"
+                {% if listActive %}aria-current="page"{% endif %}
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M8 6h13" />
@@ -52,7 +54,7 @@
             <nav class="flex items-center gap-1 border-l border-border pl-2" aria-label="{{ 'nav.languages'|trans }}">
                 {% for locale in ['lv', 'ru', 'en'] %}
                     <a
-                        href="{{ path(baseRoute, {_locale: locale}) }}"
+                        href="{{ path(languageRoute, languageParams|merge({_locale: locale})) }}"
                         hreflang="{{ locale }}"
                         lang="{{ locale }}"
                         data-action="click->locale#remember"

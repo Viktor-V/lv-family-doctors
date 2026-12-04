@@ -13,6 +13,7 @@ export default class extends Controller {
         cardUrl: String,
         openLabel: String,
         cardsLabel: String,
+        approximateLabel: String,
         error: String,
     };
 
@@ -97,7 +98,7 @@ export default class extends Controller {
             source: 'practices',
             filter: ['!', ['has', 'point_count']],
             paint: {
-                'circle-color': '#126fc6',
+                'circle-color': ['case', ['get', 'approximate'], '#d97706', '#126fc6'],
                 'circle-radius': 6,
                 'circle-stroke-color': '#ffffff',
                 'circle-stroke-width': 2,
@@ -160,6 +161,10 @@ export default class extends Controller {
         address.textContent = properties.address;
         content.append(address);
 
+        if (properties.approximate) {
+            content.append(this.el('p', 'map-popup__approximate', this.approximateLabelValue));
+        }
+
         const count = properties.practices.length;
         const multiple = count > 1;
 
@@ -179,6 +184,14 @@ export default class extends Controller {
             .setLngLat(feature.geometry.coordinates)
             .setDOMContent(content)
             .addTo(this.map);
+    }
+
+    el(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+
+        return element;
     }
 
     practiceElement(practice, withCard) {

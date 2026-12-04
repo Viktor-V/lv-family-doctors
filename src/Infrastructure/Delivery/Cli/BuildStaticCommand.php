@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Delivery\Cli;
 
-use App\Infrastructure\Html\HtmlMinifier;
+use App\Application\Practice\PracticeListQuery;
+use App\Infrastructure\StaticSite\PracticePageBuilder;
+use App\Infrastructure\StaticSite\StaticPageRenderer;
 use DOMDocument;
 use DOMElement;
 use InvalidArgumentException;
@@ -18,9 +20,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 #[AsCommand(
@@ -30,13 +29,14 @@ use Symfony\Component\Routing\RouterInterface;
 final class BuildStaticCommand extends Command
 {
     private const array LOCALES = ['lv', 'ru', 'en'];
-    private const array PAGES = ['map', 'about', 'list'];
+    private const array PAGES = ['map', 'about', 'list', 'doctors'];
 
     public function __construct(
         private readonly RouterInterface $router,
-        private readonly HttpKernelInterface $httpKernel,
         private readonly Filesystem $filesystem,
-        private readonly HtmlMinifier $htmlMinifier,
+        private readonly StaticPageRenderer $pageRenderer,
+        private readonly PracticeListQuery $practices,
+        private readonly PracticePageBuilder $practicePageBuilder,
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
     ) {
@@ -65,8 +65,11 @@ final class BuildStaticCommand extends Command
             $this->buildPage($route, $locale, $config, $dist, $io);
         }
 
+        $count = $this->practicePageBuilder->build($config, $dist);
+        $io->text(\sprintf('Built %d practice pages', $count));
         $this->buildNotFound($config, $dist, $io);
         $this->buildMapData($config, $dist, $io);
+        $this->buildListData($config, $dist, $io);
         $this->buildSitemap($config, $dist, $io);
         $this->copyAssets($dist);
 
@@ -144,9 +147,8 @@ final class BuildStaticCommand extends Command
     private function buildPage(string $route, string $locale, array $config, string $dist, SymfonyStyle $io): void
     {
         $url = $this->router->generate($route, ['_locale' => $locale]);
-        $response = $this->renderPage($url, $config);
-        $content = $this->htmlMinifier->minify($this->responseContent($response, $route, $locale));
-        $relativePath = $this->relativePath($url, $config['baseUrl']);
+        $content = $this->pageRenderer->render($url, $config, $route, $locale);
+        $relativePath = $this->pageRenderer->relativePath($url, $config['baseUrl']);
         $target = $dist.($relativePath === '/' ? '/index.html' : $relativePath.'/index.html');
 
         $this->filesystem->dumpFile($target, $content);
@@ -159,8 +161,7 @@ final class BuildStaticCommand extends Command
     private function buildNotFound(array $config, string $dist, SymfonyStyle $io): void
     {
         $url = $this->router->generate('not_found');
-        $response = $this->renderPage($url, $config);
-        $content = $this->htmlMinifier->minify($this->responseContent($response, 'not_found', 'lv'));
+        $content = $this->pageRenderer->render($url, $config, 'not_found', 'lv');
 
         $this->filesystem->dumpFile($dist.'/404.html', $content);
         $io->text('Built /404.html');
@@ -169,63 +170,25 @@ final class BuildStaticCommand extends Command
     /**
      * @param array{output: string, baseUrl: string, host: string, scheme: string} $config
      */
-    private function renderPage(string $url, array $config): Response
+    private function buildMapData(array $config, string $dist, SymfonyStyle $io): void
     {
-        $request = Request::create(
-            $config['scheme'].'://'.$config['host'].$url,
-            'GET',
-            server: [
-                'SCRIPT_NAME' => $config['baseUrl'].'/index.php',
-                'SCRIPT_FILENAME' => $this->projectDir.'/public/index.php',
-                'PHP_SELF' => $config['baseUrl'].'/index.php',
-            ],
-        );
-        $request->attributes->set('_profiler', false);
+        $url = $this->router->generate('map_data');
+        $content = $this->pageRenderer->render($url, $config, 'map_data', 'lv');
 
-        return $this->httpKernel->handle($request);
-    }
-
-    private function responseContent(Response $response, string $route, string $locale): string
-    {
-        $content = $response->getContent();
-
-        if ($content === false || $response->getStatusCode() !== Response::HTTP_OK) {
-            throw new RuntimeException(\sprintf('Unable to build "%s" (%s).', $route, $locale));
-        }
-
-        if (str_contains($content, 'sfwdt') || str_contains($content, 'Symfony-Debug-Toolbar')) {
-            throw new RuntimeException(\sprintf('Debug toolbar leaked into "%s" (%s).', $route, $locale));
-        }
-
-        return $content;
-    }
-
-    private function relativePath(string $url, string $baseUrl): string
-    {
-        $path = parse_url($url, \PHP_URL_PATH);
-
-        if (!\is_string($path)) {
-            $path = '/';
-        }
-
-        if ($baseUrl !== '' && str_starts_with($path, $baseUrl)) {
-            $path = substr($path, \strlen($baseUrl));
-        }
-
-        return '/'.trim($path, '/');
+        $this->filesystem->dumpFile($dist.'/data/practices-map.json', $content);
+        $io->text('Built /data/practices-map.json');
     }
 
     /**
      * @param array{output: string, baseUrl: string, host: string, scheme: string} $config
      */
-    private function buildMapData(array $config, string $dist, SymfonyStyle $io): void
+    private function buildListData(array $config, string $dist, SymfonyStyle $io): void
     {
-        $url = $this->router->generate('map_data');
-        $response = $this->renderPage($url, $config);
-        $content = $this->responseContent($response, 'map_data', 'lv');
+        $url = $this->router->generate('list_data');
+        $content = $this->pageRenderer->render($url, $config, 'list_data', 'lv');
 
-        $this->filesystem->dumpFile($dist.'/data/practices-map.json', $content);
-        $io->text('Built /data/practices-map.json');
+        $this->filesystem->dumpFile($dist.'/data/practices-list.json', $content);
+        $io->text('Built /data/practices-list.json');
     }
 
     /**
@@ -245,6 +208,14 @@ final class BuildStaticCommand extends Command
             $this->appendSitemapRoute($dom, $urlset, $root, $route);
         }
 
+        foreach ($this->practices->getRegions() as $region) {
+            foreach ($region->groups as $group) {
+                foreach ($group->practices as $practice) {
+                    $this->appendSitemapUrls($dom, $urlset, $this->sitemapUrls($root, 'practice', ['id' => $practice->id]));
+                }
+            }
+        }
+
         if ($dom->save($dist.'/sitemap.xml') === false) {
             throw new RuntimeException('Unable to write sitemap.xml.');
         }
@@ -260,7 +231,14 @@ final class BuildStaticCommand extends Command
 
     private function appendSitemapRoute(DOMDocument $dom, DOMElement $urlset, string $root, string $route): void
     {
-        $urls = $this->sitemapUrls($root, $route);
+        $this->appendSitemapUrls($dom, $urlset, $this->sitemapUrls($root, $route));
+    }
+
+    /**
+     * @param array<string, string> $urls
+     */
+    private function appendSitemapUrls(DOMDocument $dom, DOMElement $urlset, array $urls): void
+    {
         $defaultUrl = $urls['lv'] ?? null;
 
         if (!\is_string($defaultUrl)) {
@@ -285,12 +263,17 @@ final class BuildStaticCommand extends Command
     /**
      * @return array<string, string>
      */
-    private function sitemapUrls(string $root, string $route): array
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, string>
+     */
+    private function sitemapUrls(string $root, string $route, array $params = []): array
     {
         $urls = [];
 
         foreach (self::LOCALES as $locale) {
-            $urls[$locale] = $root.$this->router->generate($route, ['_locale' => $locale]);
+            $urls[$locale] = $root.$this->router->generate($route, $params + ['_locale' => $locale]);
         }
 
         return $urls;

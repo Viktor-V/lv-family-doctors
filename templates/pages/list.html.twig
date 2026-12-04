@@ -3,9 +3,13 @@
 {% block title %}{{ 'meta.list'|trans }} | LV Family Doctors{% endblock %}
 
 {% block body %}
-    <main id="top" class="mx-auto w-full max-w-3xl px-4 py-4" data-controller="list">
-        {% set weekdays = ['mon', 'tue', 'wed', 'thu', 'fri'] %}
-        {% set weekend = ['sat', 'sun'] %}
+    <main
+        id="top"
+        class="mx-auto w-full max-w-3xl px-4 py-4"
+        data-controller="list"
+        data-list-data-url-value="{{ path('list_data') }}"
+        data-list-map-url-value="{{ path('map', {_locale: app.request.locale, doctor: '__ID__'}) }}"
+    >
         <svg class="hidden" aria-hidden="true">
             <symbol id="icon-pin" viewBox="0 0 24 24">
                 <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
@@ -33,6 +37,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h1 class="text-lg font-semibold">{{ 'list.title'|trans }}</h1>
+            <a class="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href="{{ path('doctors') }}">{{ 'list.all_doctors'|trans }}</a>
         </div>
 
         <label class="mt-4 block">
@@ -71,144 +76,50 @@
             aria-live="polite"
         ></p>
 
-        {% for region in regions %}
-            <section
-                id="region-{{ region.region.value }}"
-                data-list-target="region"
-                data-region="{{ region.region.value }}"
-                class="mt-8 scroll-mt-24"
-                {% if not loop.first %}hidden{% endif %}
-            >
-                <div class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-                    <h2 class="text-xl font-semibold tracking-tight">{{ ('region.' ~ region.region.value)|trans }}</h2>
-                    <span class="text-xs text-muted-foreground">{{ region.count }} {{ 'list.practices'|trans }}</span>
-                </div>
+        {% set labels = {
+            patients: 'list.patients'|trans,
+            children: 'list.children'|trans,
+            practiceHours: 'list.practice_hours'|trans,
+            reception: 'list.reception'|trans,
+            serviceArea: 'list.service_area'|trans,
+            showFull: 'list.show_full'|trans,
+            hideFull: 'list.hide_full'|trans,
+            showOnMap: 'list.show_on_map'|trans,
+            showAll: 'list.show_all'|trans,
+            practices: 'list.practices'|trans,
+            empty: 'list.empty'|trans,
+            found: 'list.found'|trans,
+            loadError: 'list.load_error'|trans,
+            specialties: {
+                family: 'specialty.family'|trans,
+                pediatrician: 'specialty.pediatrician'|trans,
+                internist: 'specialty.internist'|trans,
+            },
+            days: {
+                mon: 'day.mon'|trans,
+                tue: 'day.tue'|trans,
+                wed: 'day.wed'|trans,
+                thu: 'day.thu'|trans,
+                fri: 'day.fri'|trans,
+                sat: 'day.sat'|trans,
+                sun: 'day.sun'|trans,
+            },
+            regions: {
+                riga: 'region.riga'|trans,
+                kurzeme: 'region.kurzeme'|trans,
+                zemgale: 'region.zemgale'|trans,
+                vidzeme: 'region.vidzeme'|trans,
+                latgale: 'region.latgale'|trans,
+            },
+        } %}
+        <script type="application/json" data-list-labels>{{ labels|json_encode|raw }}</script>
 
-                {% for group in region.groups %}
-                    <section class="mt-4" data-list-city>
-                        <div class="flex items-baseline justify-between gap-3">
-                            <h3 class="text-sm font-semibold text-muted-foreground">
-                                {{ group.title }}
-                                {% if group.subtitle %}<span class="font-normal opacity-70">· {{ group.subtitle }}</span>{% endif %}
-                            </h3>
-                            <span class="shrink-0 text-xs text-muted-foreground">{{ group.practices|length }} {{ 'list.practices'|trans }}</span>
-                        </div>
+        <div data-list-target="regions"></div>
 
-                        <div class="mt-2 space-y-3">
-                            {% for practice in group.practices %}
-                                <article id="practice-{{ practice.id }}" class="rounded-xl border border-border bg-card p-4 text-card-foreground" data-list-card data-practice-id="{{ practice.id }}" {% if loop.index > 2 %}hidden{% endif %}>
-                                    {% set specialtyLabel = practice.specialtyKey ? ('specialty.' ~ practice.specialtyKey)|trans : practice.specialty %}
-                                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                                        <div class="min-w-0">
-                                            <h4 class="text-base font-semibold break-words" data-search>{{ practice.doctorName }}</h4>
-                                            {% if practice.institutionName and not practice.hasDuplicateInstitutionName() %}
-                                                <p class="mt-1 text-sm text-muted-foreground break-words" data-search>{{ practice.institutionName }}</p>
-                                            {% endif %}
-                                        </div>
-                                        {% if specialtyLabel and practice.specialtyKey != 'family' %}
-                                            <span class="w-fit shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground" data-search>{{ specialtyLabel }}</span>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="mt-3 space-y-1.5 text-sm">
-                                        <p class="flex gap-2">
-                                            <svg class="mt-0.5 size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-pin" /></svg>
-                                            <span data-search>{{ practice.address }}</span>
-                                        </p>
-                                        {% if practice.territory %}
-                                            {% set territoryLong = practice.territory|length > 140 %}
-                                            <div class="flex gap-2 text-muted-foreground">
-                                                <svg class="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-map" /></svg>
-                                                <div class="min-w-0">
-                                                    <p class="text-xs font-medium">{{ 'list.service_area'|trans }}</p>
-                                                    <p class="mt-0.5 break-words{% if territoryLong %} line-clamp-2{% endif %}" data-search>{{ practice.territory }}</p>
-                                                    {% if territoryLong %}
-                                                        <button
-                                                            type="button"
-                                                            class="mt-1 text-xs font-medium text-foreground hover:underline"
-                                                            data-action="list#toggleTerritory"
-                                                            aria-expanded="false"
-                                                            data-show-label="{{ 'list.show_full'|trans }}"
-                                                            data-hide-label="{{ 'list.hide_full'|trans }}"
-                                                        >{{ 'list.show_full'|trans }}</button>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-
-                                    {% if practice.phones is not empty or practice.emails is not empty %}
-                                        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
-                                            {% for phone in practice.phones %}
-                                            <a class="inline-flex items-center gap-1.5 hover:underline" data-search href="tel:{{ phone|replace({' ': '', '-': ''}) }}">
-                                                <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-phone" /></svg>
-                                                {{ phone }}
-                                            </a>
-                                        {% endfor %}
-                                            {% for email in practice.emails %}
-                                                <a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline" data-search href="mailto:{{ email }}">
-                                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-mail" /></svg>
-                                                    {{ email }}
-                                                </a>
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-
-                                    {% if practice.patientsTotal is not null %}
-                                        <p class="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                                            <svg class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><use href="#icon-users" /></svg>
-                                            {{ 'list.patients'|trans }}: <span class="font-medium text-foreground">{{ practice.patientsTotal|number_format(0, '', ' ') }}</span>
-                                            {% if practice.patientsChildren > 0 %}
-                                                <span aria-hidden="true">·</span>
-                                                {{ 'list.children'|trans }}: <span class="font-medium text-foreground">{{ practice.patientsChildren|number_format(0, '', ' ') }}</span>
-                                            {% endif %}
-                                        </p>
-                                    {% endif %}
-
-                                    {% if practice.hasPracticeHours() or practice.hasReceptionHours() %}
-                                        <div class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border pt-3 text-xs sm:grid-cols-2">
-                                            {% if practice.hasPracticeHours() %}
-                                                <div>
-                                                    <p class="font-medium text-muted-foreground">{{ 'list.practice_hours'|trans }}</p>
-                                                    <div class="mt-1 grid grid-cols-[2fr_1fr] gap-x-4">
-                                                        <div class="space-y-0.5">{% for day in weekdays %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>{% endfor %}</div>
-                                                        <div class="space-y-0.5">{% for day in weekend %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.practiceHours[day] ?? '—' }}</span></div>{% endfor %}</div>
-                                                    </div>
-                                                </div>
-                                            {% endif %}
-                                            {% if practice.hasReceptionHours() %}
-                                                <div>
-                                                    <p class="font-medium text-muted-foreground">{{ 'list.reception'|trans }}</p>
-                                                    <div class="mt-1 grid grid-cols-[2fr_1fr] gap-x-4">
-                                                        <div class="space-y-0.5">{% for day in weekdays %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>{% endfor %}</div>
-                                                        <div class="space-y-0.5">{% for day in weekend %}<div class="flex items-baseline justify-between gap-3"><span class="text-muted-foreground">{{ ('day.' ~ day)|trans }}</span><span class="font-medium">{{ practice.receptionHours[day] ?? '—' }}</span></div>{% endfor %}</div>
-                                                    </div>
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                    {% endif %}
-
-                                    <div class="mt-4">
-                                        <twig:Button as="a" href="{{ path('map', {_locale: app.request.locale, doctor: practice.id}) }}" variant="outline" size="sm">
-                                            {{ 'list.show_on_map'|trans }}
-                                        </twig:Button>
-                                    </div>
-                                </article>
-                            {% endfor %}
-                        </div>
-
-                        {% if group.practices|length > 2 %}
-                            <button
-                                type="button"
-                                data-action="list#showMore"
-                                class="mt-3 inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            >
-                                {{ 'list.show_all'|trans }} ({{ group.practices|length }})
-                            </button>
-                        {% endif %}
-                    </section>
-                {% endfor %}
-            </section>
-        {% endfor %}
+        <noscript>
+            <p class="mt-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+                {{ 'list.noscript'|trans }}
+            </p>
+        </noscript>
     </main>
 {% endblock %}

@@ -39,6 +39,8 @@ final readonly class PracticeListItemRowMapper
             $this->nullableInt($row['patients_children'] ?? null),
             $this->nullableStringMap($row['practice_hours'] ?? null),
             $this->nullableStringMap($row['reception_hours'] ?? null),
+            $this->nullableFloat($row['lat'] ?? null),
+            $this->nullableFloat($row['lon'] ?? null),
         );
     }
 }

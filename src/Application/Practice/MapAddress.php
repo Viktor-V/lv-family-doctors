@@ -15,6 +15,7 @@ final readonly class MapAddress
         public float $lat,
         public float $lon,
         public array $practices,
+        public ?string $precision = null,
     ) {
     }
 }

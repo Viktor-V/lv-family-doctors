@@ -23,6 +23,7 @@ final class MapGeoJsonTest extends TestCase
             [
                 new MapPractice(783, 'Aleksejs Jefremkins', '22115559', 'doctor@example.com'),
             ],
+            'locality',
         );
 
         $data = new MapGeoJson()->featureCollection([$address]);
@@ -30,11 +31,12 @@ final class MapGeoJsonTest extends TestCase
         self::assertSame('FeatureCollection', $data['type']);
         self::assertCount(1, $data['features']);
 
-        /** @var array{type: string, geometry: array{coordinates: array{float, float}}, properties: array{address: string, practices: list<array{id: int, name: string, phone: string, email: string}>}} $feature */
+        /** @var array{type: string, geometry: array{coordinates: array{float, float}}, properties: array{address: string, approximate: bool, practices: list<array{id: int, name: string, phone: string, email: string}>}} $feature */
         $feature = $data['features'][0];
 
         self::assertSame([26.52, 55.87], $feature['geometry']['coordinates']);
         self::assertSame('Viestura iela 2, Daugavpils, LV-5401', $feature['properties']['address']);
+        self::assertTrue($feature['properties']['approximate']);
         self::assertSame([
             [
                 'id' => 783,

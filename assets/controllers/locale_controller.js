@@ -43,7 +43,10 @@ export default class extends Controller {
         }
 
         const target = new URL(url, window.location.origin);
-        if (target.pathname === window.location.pathname) {
+        target.search = window.location.search;
+        target.hash = window.location.hash;
+
+        if (target.pathname === window.location.pathname && target.search === window.location.search) {
             return;
         }
 

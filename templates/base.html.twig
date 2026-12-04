@@ -1,9 +1,25 @@
 <!DOCTYPE html>
+{% set seoRoute = app.request.attributes.get('_route') %}
+{% set seoParams = app.request.attributes.get('_route_params')|default({}) %}
+{% set seoCanonical = url(seoRoute, seoParams) %}
 <html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Welcome!{% endblock %}</title>
+        <meta name="description" content="{% block meta_description %}{{ 'meta.description'|trans }}{% endblock %}">
+        <link rel="canonical" href="{% block canonical %}{{ seoCanonical }}{% endblock %}">
+        {% block alternates %}
+            {% for locale in ['lv', 'ru', 'en'] %}
+                <link rel="alternate" hreflang="{{ locale }}" href="{{ url(seoRoute, seoParams|merge({_locale: locale})) }}">
+            {% endfor %}
+        {% endblock %}
+        <meta property="og:title" content="{% block og_title %}{{ block('title') }}{% endblock %}">
+        <meta property="og:description" content="{% block og_description %}{{ block('meta_description') }}{% endblock %}">
+        <meta property="og:url" content="{{ seoCanonical }}">
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+        <meta name="twitter:card" content="summary">
+        {% block structured_data %}{% endblock %}
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">

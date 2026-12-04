@@ -6,10 +6,12 @@ nav:
     languages: Languages
 
 meta:
+    description: "A directory of family doctors in Latvia — map, addresses, phone numbers and reception hours."
     about: About
     map: Map
     list: Doctors
     not_found: Page not found
+    doctors: All family doctors
 
 about:
     eyebrow: Unofficial visualization
@@ -32,9 +34,11 @@ map:
     title: Map
     open_card: Open card
     open_cards: Open all cards
+    approximate: Approximate location
     load_error: Failed to load map data.
 
 list:
+    all_doctors: All doctors
     title: Doctors
     search_label: Search doctors
     search_placeholder: Search by doctor, address or region
@@ -48,6 +52,8 @@ list:
     show_all: Show all
     empty: Nothing found
     found: Found
+    load_error: Failed to load the list.
+    noscript: Enable JavaScript to view the list.
     show_on_map: Show on map
     service_area: Service area
     show_full: Show full
@@ -73,6 +79,16 @@ day:
     fri: Fri
     sat: Sat
     sun: Sun
+practice:
+    back: Back to list
+    meta_description: Contacts, address and reception hours.
+
+doctors:
+    eyebrow: All doctors
+    title: All family doctors
+    description: "A list of all family doctors in Latvia with addresses and contacts."
+    intro: "All family doctors from the official list by region and territory. Open a doctor to see contacts and reception hours."
+
 not_found:
     title: Page not found
     text: "The requested page does not exist. Return to the map or choose another section."

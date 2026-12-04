@@ -6,10 +6,12 @@ nav:
     languages: Valodas
 
 meta:
+    description: "Ģimenes ārstu direktorija Latvijā — karte, adreses, tālruņi un pieņemšanas laiki."
     about: Par projektu
     map: Karte
     list: Ģimenes ārsti
     not_found: Lapa nav atrasta
+    doctors: Visi ģimenes ārsti
 
 about:
     eyebrow: Neoficiāla vizualizācija
@@ -32,9 +34,11 @@ map:
     title: Karte
     open_card: Atvērt kartīti
     open_cards: Atvērt visas kartītes
+    approximate: Aptuvena atrašanās vieta
     load_error: Neizdevās ielādēt kartes datus.
 
 list:
+    all_doctors: Visi ārsti
     title: Ģimenes ārsti
     search_label: Meklēt ārstus
     search_placeholder: Meklēt pēc ārsta, adreses vai reģiona
@@ -48,6 +52,8 @@ list:
     show_all: Rādīt visas
     empty: Nekas nav atrasts
     found: Atrasti
+    load_error: Neizdevās ielādēt sarakstu.
+    noscript: Ieslēdziet JavaScript, lai skatītu sarakstu.
     show_on_map: Parādīt kartē
     service_area: Apkalpojamā teritorija
     show_full: Rādīt pilnībā
@@ -73,6 +79,16 @@ day:
     fri: Pk
     sat: S
     sun: Sv
+practice:
+    back: Atpakaļ uz sarakstu
+    meta_description: Kontakti, adrese un pieņemšanas laiki.
+
+doctors:
+    eyebrow: Visi ārsti
+    title: Visi ģimenes ārsti
+    description: "Meklējams visu Latvijas ģimenes ārstu saraksts ar adresēm un kontaktiem."
+    intro: "Visi sarakstā iekļautie ģimenes ārsti pa reģioniem un teritorijām. Atveriet ārstu, lai redzētu kontaktus un pieņemšanas laikus."
+
 not_found:
     title: Lapa nav atrasta
     text: "Pieprasītā lapa neeksistē. Atgriezieties kartē vai izvēlieties citu sadaļu."

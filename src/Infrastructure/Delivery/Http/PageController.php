@@ -6,6 +6,8 @@ namespace App\Infrastructure\Delivery\Http;
 
 use App\Application\Practice\MapGeoJson;
 use App\Application\Practice\MapPracticeQuery;
+use App\Application\Practice\PracticeListItem;
+use App\Application\Practice\PracticeListJson;
 use App\Application\Practice\PracticeListQuery;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -51,6 +53,39 @@ final class PageController extends AbstractController
         return $this->render('pages/list.html.twig', [
             'regions' => $practices->getRegions(),
         ]);
+    }
+
+    #[Route(path: '/data/practices-list.json', name: 'list_data', methods: ['GET'])]
+    public function listData(PracticeListQuery $practices, PracticeListJson $json): JsonResponse
+    {
+        return new JsonResponse($json->encode($practices->getRegions()));
+    }
+
+    #[Route(
+        path: ['lv' => '/arsts/{id}', 'ru' => '/ru/arsts/{id}', 'en' => '/en/doctor/{id}'],
+        name: 'practice',
+        requirements: ['id' => '\d+'],
+        methods: ['GET'],
+    )]
+    public function practice(int $id, PracticeListQuery $practices): Response
+    {
+        $practice = $practices->find($id);
+
+        if (!$practice instanceof PracticeListItem) {
+            throw $this->createNotFoundException('Practice not found.');
+        }
+
+        return $this->render('pages/practice.html.twig', ['practice' => $practice]);
+    }
+
+    #[Route(
+        path: ['lv' => '/doctors', 'ru' => '/ru/doctors', 'en' => '/en/doctors'],
+        name: 'doctors',
+        methods: ['GET'],
+    )]
+    public function doctors(PracticeListQuery $practices): Response
+    {
+        return $this->render('pages/doctors.html.twig', ['regions' => $practices->getRegions()]);
     }
 
     #[Route('/404.html', name: 'not_found', methods: ['GET'])]

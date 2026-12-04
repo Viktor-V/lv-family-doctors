@@ -190,3 +190,9 @@
     line-height: 1;
     padding: 0;
 }
+
+.map-popup__approximate {
+    margin: -0.25rem 0 0.5rem;
+    color: #b45309;
+    font-size: 0.75rem;
+}

@@ -31,7 +31,8 @@ final readonly class DbalMapPracticeQuery implements MapPracticeQuery
                 a.id AS address_id,
                 a.raw_address,
                 a.lat,
-                a.lon
+                a.lon,
+                a.geocode_precision
             FROM practices p
             JOIN import_version v ON v.id = p.version_id AND v.status = 'active'
             JOIN addresses a ON a.id = p.address_id
@@ -51,6 +52,7 @@ final readonly class DbalMapPracticeQuery implements MapPracticeQuery
                 'address' => $this->string($row['raw_address']),
                 'lat' => (float) $this->nullableFloat($row['lat']),
                 'lon' => (float) $this->nullableFloat($row['lon']),
+                'precision' => $this->nullableString($row['geocode_precision'] ?? null),
                 'practices' => [],
             ];
             $groups[$addressId]['practices'][] = new MapPractice(
@@ -70,6 +72,7 @@ final readonly class DbalMapPracticeQuery implements MapPracticeQuery
                 $group['lat'],
                 $group['lon'],
                 $group['practices'],
+                $group['precision'],
             );
         }
 

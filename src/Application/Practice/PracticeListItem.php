@@ -29,6 +29,8 @@ final readonly class PracticeListItem
         public ?int $patientsChildren,
         public array $practiceHours,
         public array $receptionHours,
+        public ?float $lat = null,
+        public ?float $lon = null,
     ) {
     }
 

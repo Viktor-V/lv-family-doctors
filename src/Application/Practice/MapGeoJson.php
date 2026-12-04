@@ -35,6 +35,7 @@ final readonly class MapGeoJson
                 ],
                 'properties' => [
                     'address' => $address->address,
+                    'approximate' => $address->precision === 'locality',
                     'practices' => $practices,
                 ],
             ];

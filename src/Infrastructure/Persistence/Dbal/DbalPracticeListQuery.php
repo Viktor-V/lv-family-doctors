@@ -23,6 +23,38 @@ final readonly class DbalPracticeListQuery implements PracticeListQuery
     ) {
     }
 
+    public function find(int $id): ?PracticeListItem
+    {
+        $row = $this->connection->fetchAssociative(
+            <<<'SQL'
+                SELECT
+                    p.id,
+                    p.doctor_name,
+                    p.specialty,
+                    p.institution_name,
+                    p.territory,
+                    p.phones,
+                    p.emails,
+                    p.patients_total,
+                    p.patients_children,
+                    p.practice_hours,
+                    p.reception_hours,
+                    a.raw_address,
+                    a.lat,
+                    a.lon,
+                    v.source_key
+                FROM practices p
+                JOIN addresses a ON a.id = p.address_id
+                JOIN import_version v ON v.id = p.version_id AND v.status = ?
+                WHERE p.id = ?
+                LIMIT 1
+                SQL,
+            [ImportVersionStatus::Active->value, $id],
+        );
+
+        return $row === false ? null : $this->mapper->map($row);
+    }
+
     /**
      * @return list<RegionPractices>
      */
@@ -43,6 +75,8 @@ final readonly class DbalPracticeListQuery implements PracticeListQuery
                     p.practice_hours,
                     p.reception_hours,
                     a.raw_address,
+                    a.lat,
+                    a.lon,
                     v.source_key
                 FROM practices p
                 JOIN addresses a ON a.id = p.address_id

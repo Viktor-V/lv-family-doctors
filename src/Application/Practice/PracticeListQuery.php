@@ -10,4 +10,6 @@ interface PracticeListQuery
      * @return list<RegionPractices>
      */
     public function getRegions(): array;
+
+    public function find(int $id): ?PracticeListItem;
 }

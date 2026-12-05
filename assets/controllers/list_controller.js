@@ -14,6 +14,8 @@ export default class extends Controller {
         this.listData = null;
         this.expandedGroups = new Set();
         this.activeRegion = null;
+        this.frameHandle = null;
+        this.startTimeout = null;
         this.onHashChange = () => this.revealFromHash();
         window.addEventListener('hashchange', this.onHashChange);
 
@@ -24,11 +26,28 @@ export default class extends Controller {
             this.labels = {};
         }
 
-        this.load();
+        // Let the initial HTML and skeleton paint before fetching/rendering the list.
+        this.frameHandle = window.requestAnimationFrame(() => {
+            this.frameHandle = null;
+            this.startTimeout = window.setTimeout(() => {
+                this.startTimeout = null;
+                this.load();
+            }, 0);
+        });
     }
 
     disconnect() {
         window.removeEventListener('hashchange', this.onHashChange);
+
+        if (this.frameHandle !== null) {
+            window.cancelAnimationFrame(this.frameHandle);
+            this.frameHandle = null;
+        }
+
+        if (this.startTimeout !== null) {
+            window.clearTimeout(this.startTimeout);
+            this.startTimeout = null;
+        }
     }
 
     async load() {
@@ -51,11 +70,13 @@ export default class extends Controller {
     }
 
     start() {
-        const query = new URLSearchParams(window.location.search).get('q');
+        const query = new URLSearchParams(window.location.search).get('q') ?? '';
+        const typed = this.hasSearchTarget ? this.searchTarget.value.trim() : '';
+        const term = query || typed;
 
-        if (query) {
+        if (term) {
             if (this.hasSearchTarget) {
-                this.searchTarget.value = query;
+                this.searchTarget.value = term;
             }
 
             this.search();

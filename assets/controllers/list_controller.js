@@ -26,6 +26,12 @@ export default class extends Controller {
             this.labels = {};
         }
 
+        const query = new URLSearchParams(window.location.search).get('q');
+
+        if (query && this.hasSearchTarget) {
+            this.searchTarget.value = query;
+        }
+
         // Let the initial HTML and skeleton paint before fetching/rendering the list.
         this.frameHandle = window.requestAnimationFrame(() => {
             this.frameHandle = null;
@@ -70,15 +76,9 @@ export default class extends Controller {
     }
 
     start() {
-        const query = new URLSearchParams(window.location.search).get('q') ?? '';
-        const typed = this.hasSearchTarget ? this.searchTarget.value.trim() : '';
-        const term = query || typed;
+        const term = this.hasSearchTarget ? this.searchTarget.value.trim() : '';
 
         if (term) {
-            if (this.hasSearchTarget) {
-                this.searchTarget.value = term;
-            }
-
             this.search();
 
             return;
@@ -224,7 +224,13 @@ export default class extends Controller {
             if (this.activeRegion) {
                 this.select(this.activeRegion);
             } else {
-                this.hideStatus();
+                const firstRegion = this.listData.regions[0]?.key;
+
+                if (firstRegion) {
+                    this.select(firstRegion);
+                } else {
+                    this.hideStatus();
+                }
             }
 
             return;
